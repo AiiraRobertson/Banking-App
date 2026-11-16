@@ -13,6 +13,7 @@ A banking web application built with React and Node.js, with USD, NGN, and GHS a
 ## Features
 
 - **User Authentication** — Register, login, JWT-based sessions
+- **Password Recovery** — Email-delivered, single-use password reset links that expire after 30 minutes
 - **Account Management** — Existing USD checking/savings balances plus NGN and GHS wallets
 - **Transfers** — Atomic same-currency transfers with a 0.1% sender-paid fee
 - **Currency Conversion** — Explicitly quoted conversions between USD, NGN, and GHS, with a 0.4% sender-paid fee
@@ -78,6 +79,22 @@ cd client
 npm run dev
 # Client runs on http://localhost:5173
 ```
+
+### Password Reset Email
+
+Password reset uses SMTP. Configure these variables on the server (for example, in the Render service environment); never commit mail credentials:
+
+| Variable | Required | Description |
+|----------|----------|-------------|
+| `SMTP_HOST` | Yes | SMTP server hostname |
+| `SMTP_PORT` | No | SMTP port; defaults to `587` |
+| `SMTP_SECURE` | No | Set to `true` to use TLS immediately; port `465` enables it by default |
+| `SMTP_USER` | Yes | SMTP username |
+| `SMTP_PASS` | Yes | SMTP password or provider app password |
+| `SMTP_FROM` | No | Sender address; defaults to `SMTP_USER` |
+| `CLIENT_URL` | Recommended | Public frontend base URL used in reset links, e.g. `https://kapita.netlify.app`; falls back to the first `CLIENT_ORIGIN` |
+
+Set `CLIENT_URL` to the canonical production frontend URL. Without SMTP configuration, reset requests return `503` and no reset emails are sent.
 
 ### Demo Credentials
 
@@ -150,6 +167,8 @@ bank-app/
 |--------|----------|-------------|
 | POST | `/api/auth/register` | Register new user |
 | POST | `/api/auth/login` | Login |
+| POST | `/api/auth/forgot-password` | Request a password reset email |
+| POST | `/api/auth/reset-password` | Set a new password with a reset token |
 | GET | `/api/auth/me` | Get current user |
 | GET | `/api/accounts` | List user accounts |
 | POST | `/api/accounts` | Create new account |

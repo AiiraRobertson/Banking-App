@@ -1,12 +1,17 @@
 const express = require('express');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
+const crypto = require('crypto');
 const { body } = require('express-validator');
 const db = require('../db/database');
 const { handleValidation } = require('../middleware/validate');
 const { authenticate } = require('../middleware/auth');
 const { generateAccountNumber } = require('../utils/accountNumber');
 const { countries } = require('../utils/currencies');
+const {
+  sendPasswordResetEmail,
+  validatePasswordResetEmailConfig,
+} = require('../services/passwordResetEmail');
 const rateLimit = require('express-rate-limit');
 
 const router = express.Router();
@@ -15,6 +20,12 @@ const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 10,
   message: { error: 'Too many attempts, please try again later' }
+});
+
+const passwordResetLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 5,
+  message: { error: 'Too many password reset attempts. Please try again later.' }
 });
 
 // Per-account login limiter — complements the per-IP authLimiter so a shared
@@ -99,6 +110,22 @@ const loginValidation = [
   handleValidation
 ];
 
+const passwordResetRequestValidation = [
+  body('email').isEmail().normalizeEmail().withMessage('Valid email is required'),
+  handleValidation
+];
+
+const passwordResetValidation = [
+  body('token').isHexadecimal().isLength({ min: 64, max: 64 }).withMessage('Invalid or expired reset link'),
+  body('password')
+    .isLength({ min: 8 }).withMessage('Password must be at least 8 characters')
+    .matches(/[A-Z]/).withMessage('Password must contain an uppercase letter')
+    .matches(/[a-z]/).withMessage('Password must contain a lowercase letter')
+    .matches(/[0-9]/).withMessage('Password must contain a number')
+    .matches(/[!@#$%^&*]/).withMessage('Password must contain a special character'),
+  handleValidation
+];
+
 function generateToken(user) {
   return jwt.sign(
     { id: user.id, email: user.email, role: user.role },
@@ -173,6 +200,68 @@ router.post('/login', authLimiter, loginValidation, (req, res) => {
   clearFailedLogins(email);
   const token = generateToken(user);
   res.json({ token, user: sanitizeUser(user) });
+});
+
+router.post('/forgot-password', passwordResetLimiter, passwordResetRequestValidation, async (req, res) => {
+  const { email } = req.body;
+
+  try {
+    // Validate SMTP configuration for every request so setup errors do not reveal
+    // whether an email address belongs to an account.
+    validatePasswordResetEmailConfig();
+  } catch (error) {
+    console.error('Password reset email is not configured:', error.message);
+    return res.status(503).json({ error: 'Password reset is temporarily unavailable. Please try again later.' });
+  }
+
+  const user = db.prepare('SELECT id FROM users WHERE email = ? AND is_active = 1').get(email);
+  if (user) {
+    const token = crypto.randomBytes(32).toString('hex');
+    const tokenHash = crypto.createHash('sha256').update(token).digest('hex');
+    const expiresAt = new Date(Date.now() + 30 * 60 * 1000).toISOString();
+
+    db.transaction(() => {
+      db.prepare("DELETE FROM password_reset_tokens WHERE julianday(expires_at) <= julianday('now')").run();
+      db.prepare('DELETE FROM password_reset_tokens WHERE user_id = ?').run(user.id);
+      db.prepare(
+        'INSERT INTO password_reset_tokens (user_id, token_hash, expires_at) VALUES (?, ?, ?)'
+      ).run(user.id, tokenHash, expiresAt);
+    })();
+
+    setImmediate(() => {
+      sendPasswordResetEmail(email, token).catch((error) => {
+        db.prepare('DELETE FROM password_reset_tokens WHERE token_hash = ?').run(tokenHash);
+        console.error('Could not send password reset email:', error.message);
+      });
+    });
+  }
+
+  res.json({ message: 'If an account exists for that email, a password reset link will be sent.' });
+});
+
+router.post('/reset-password', passwordResetLimiter, passwordResetValidation, (req, res) => {
+  const tokenHash = crypto.createHash('sha256').update(req.body.token).digest('hex');
+  const passwordHash = bcrypt.hashSync(req.body.password, 12);
+
+  const resetPassword = db.transaction(() => {
+    const reset = db.prepare(`
+      SELECT user_id FROM password_reset_tokens
+      WHERE token_hash = ? AND used_at IS NULL AND julianday(expires_at) > julianday('now')
+    `).get(tokenHash);
+    if (!reset) return false;
+
+    db.prepare('UPDATE users SET password_hash = ?, updated_at = datetime(\'now\') WHERE id = ?')
+      .run(passwordHash, reset.user_id);
+    db.prepare('UPDATE password_reset_tokens SET used_at = datetime(\'now\') WHERE user_id = ? AND used_at IS NULL')
+      .run(reset.user_id);
+    return true;
+  });
+
+  if (!resetPassword()) {
+    return res.status(400).json({ error: 'This password reset link is invalid or has expired.' });
+  }
+
+  res.json({ message: 'Password updated. You can now sign in with your new password.' });
 });
 
 router.get('/me', authenticate, (req, res) => {

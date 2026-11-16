@@ -78,6 +78,11 @@ export default function LoginPage() {
               <PasswordRequirements password={password} mode="hint" />
             </div>
 
+            <p className="text-right -mt-2">
+              <Link to="/forgot-password" className="text-sm text-indigo-600 hover:text-indigo-700">
+                Forgot password?
+              </Link>
+            </p>
             <button
               type="submit"
               disabled={loading}
