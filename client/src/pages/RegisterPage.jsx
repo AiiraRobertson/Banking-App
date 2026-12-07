@@ -6,6 +6,7 @@ import PasswordRequirements from '../components/ui/PasswordRequirements';
 import ThemeToggle from '../components/ui/ThemeToggle';
 import AddressFields from '../components/AddressFields';
 import PhotoCapture from '../components/PhotoCapture';
+import BackButton from '../components/ui/BackButton';
 
 export default function RegisterPage() {
   const [form, setForm] = useState({
@@ -65,6 +66,9 @@ export default function RegisterPage() {
 
   return (
     <div className="min-h-screen bg-auth flex items-center justify-center p-4 relative">
+      <div className="absolute left-4 top-4">
+        <BackButton fallback="/welcome" />
+      </div>
       <ThemeToggle floating />
       <div className="w-full max-w-lg">
         <div className="text-center mb-8">

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { getRates } from '../services/currencyService';
+import BackButton from '../components/ui/BackButton';
 
 const POPULAR_BASES = ['USD', 'EUR', 'GBP', 'NGN', 'KES', 'ZAR', 'GHS', 'CAD', 'JPY', 'CNY', 'INR', 'AUD'];
 
@@ -94,9 +94,7 @@ export default function CurrencyPage() {
             <h1 className="text-2xl font-bold text-t-primary">Currency Rates & Converter</h1>
             <p className="text-t-tertiary">Live exchange rates and instant conversion</p>
           </div>
-          <button onClick={() => navigate(-1)} className="px-4 py-2 text-sm text-t-secondary bg-surface border border-b-input rounded-lg hover:bg-hover">
-            &larr; Back
-          </button>
+          <BackButton fallback="/" />
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">

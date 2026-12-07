@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { NavLink } from 'react-router-dom';
+import { NavLink, useLocation } from 'react-router-dom';
 import { Outlet } from 'react-router-dom';
 import Sidebar from './Sidebar';
 import Navbar from './Navbar';
+import BackButton from '../ui/BackButton';
 
 const mobileNavItems = [
   { to: '/', label: 'Home', end: true, icon: 'M3 10.5 12 3l9 7.5M5.25 9v11h13.5V9M9 20v-6h6v6' },
@@ -13,6 +14,8 @@ const mobileNavItems = [
 
 export default function DashboardLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const location = useLocation();
+  const showBackButton = location.pathname !== '/';
 
   return (
     <div className="min-h-screen bg-3d flex">
@@ -20,6 +23,11 @@ export default function DashboardLayout() {
       <div className="flex-1 flex flex-col min-w-0">
         <Navbar sidebarOpen={sidebarOpen} onMenuToggle={() => setSidebarOpen(!sidebarOpen)} />
         <main className="dashboard-content flex-1 min-w-0 p-4 lg:p-8 overflow-auto">
+          {showBackButton && (
+            <div className="mb-4">
+              <BackButton fallback="/" />
+            </div>
+          )}
           <Outlet />
         </main>
       </div>

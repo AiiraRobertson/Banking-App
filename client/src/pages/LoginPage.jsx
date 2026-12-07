@@ -4,6 +4,7 @@ import { useAuth } from '../context/useAuth';
 import PasswordInput from '../components/ui/PasswordInput';
 import PasswordRequirements from '../components/ui/PasswordRequirements';
 import ThemeToggle from '../components/ui/ThemeToggle';
+import BackButton from '../components/ui/BackButton';
 
 export default function LoginPage() {
   const [email, setEmail] = useState('');
@@ -34,6 +35,9 @@ export default function LoginPage() {
   return (
     <div className="min-h-screen bg-auth flex items-center justify-center p-4 relative">
       <ThemeToggle floating />
+      <div className="absolute left-4 top-4">
+        <BackButton fallback="/welcome" />
+      </div>
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
           <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-indigo-600 to-indigo-700 rounded-2xl mb-4 shadow-lg shadow-indigo-200">

@@ -44,6 +44,7 @@ import ContactPage from './pages/resources/ContactPage';
 import ComplaintPage from './pages/resources/ComplaintPage';
 import FeedbackPage from './pages/resources/FeedbackPage';
 import ReviewsPage from './pages/resources/ReviewsPage';
+import { NavigationHistoryTracker } from './components/ui/BackButton';
 
 function CatchAllRedirect() {
   const { isAuthenticated, isLoading } = useAuth();
@@ -57,6 +58,7 @@ export default function App() {
     <AuthProvider>
       <NotificationProvider>
         <BrowserRouter>
+          <NavigationHistoryTracker />
           <Routes>
             <Route path="/welcome" element={<PublicRoute><LandingPage /></PublicRoute>} />
             <Route path="/login" element={<PublicRoute><LoginPage /></PublicRoute>} />

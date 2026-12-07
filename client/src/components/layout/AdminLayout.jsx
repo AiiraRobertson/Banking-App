@@ -1,6 +1,7 @@
 import { Outlet, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/useAuth';
 import ThemeToggle from '../ui/ThemeToggle';
+import BackButton from '../ui/BackButton';
 
 const adminNav = [
   { to: '/admin', label: 'Dashboard', end: true },
@@ -17,9 +18,7 @@ export default function AdminLayout() {
     <div className="min-h-screen bg-3d">
       <header className="bg-surface border-b border-b-primary px-4 sm:px-6 h-16 flex items-center justify-between">
         <div className="flex items-center gap-4">
-          <button onClick={() => navigate('/')} className="text-t-tertiary hover:text-t-primary text-sm">
-            &larr; Back to App
-          </button>
+          <BackButton fallback="/" label="Back" />
           <span className="text-lg font-bold tracking-tight text-t-primary">Admin Panel</span>
         </div>
         <div className="flex items-center gap-3">

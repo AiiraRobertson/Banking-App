@@ -10,6 +10,8 @@ export default function Navbar({ onMenuToggle, sidebarOpen }) {
   const { unreadCount } = useNotifications();
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const navigate = useNavigate();
+  const hour = new Date().getHours();
+  const greeting = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
 
   const handleLogout = () => {
     logout();
@@ -26,7 +28,7 @@ export default function Navbar({ onMenuToggle, sidebarOpen }) {
 
       <div className="hidden lg:block">
         <h2 className="text-lg font-semibold tracking-tight text-t-primary">
-          Welcome back, {user?.first_name}
+          {greeting}, {user?.first_name}
         </h2>
       </div>
 

@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import ThemeToggle from '../../components/ui/ThemeToggle';
+import BackButton from '../../components/ui/BackButton';
 
 export default function ResourcePageLayout({ title, subtitle, icon, children }) {
   return (
@@ -23,6 +24,9 @@ export default function ResourcePageLayout({ title, subtitle, icon, children }) 
       </header>
 
       <main className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div className="mb-6">
+          <BackButton fallback="/welcome" />
+        </div>
         <div className="mb-10">
           {icon && <div className="text-5xl mb-3">{icon}</div>}
           <h1 className="text-4xl font-bold text-t-primary">{title}</h1>

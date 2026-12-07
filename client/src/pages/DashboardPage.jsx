@@ -11,6 +11,9 @@ export default function DashboardPage() {
   const [loading, setLoading] = useState(true);
   const [balancesHidden, setBalancesHidden] = useState(false);
 
+  const hour = new Date().getHours();
+  const greeting = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
+
   useEffect(() => {
     getAccounts().then(accRes => {
       setAccounts(accRes.data.accounts);
@@ -30,8 +33,10 @@ export default function DashboardPage() {
     <div className="space-y-6">
       <div>
         <p className="text-sm font-medium text-indigo-600 dark:text-violet-300">Your Kapita overview</p>
-        <h1 className="mt-1 text-3xl font-semibold tracking-tight text-t-primary">Welcome back, {user?.first_name}.</h1>
-        <p className="mt-1 text-t-tertiary">Here’s what’s happening with your accounts.</p>
+        <h1 className="mt-1 text-3xl font-semibold tracking-tight text-t-primary">
+          {greeting}, {user?.first_name}.
+        </h1>
+        <p className="mt-1 text-t-tertiary">Your money is ready when you are. Here’s today’s overview.</p>
       </div>
 
       {user && !user.profile_photo && (

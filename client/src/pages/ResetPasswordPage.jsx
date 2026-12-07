@@ -4,6 +4,7 @@ import { resetPassword } from '../services/authService';
 import PasswordInput from '../components/ui/PasswordInput';
 import PasswordRequirements from '../components/ui/PasswordRequirements';
 import ThemeToggle from '../components/ui/ThemeToggle';
+import BackButton from '../components/ui/BackButton';
 
 export default function ResetPasswordPage() {
   const [searchParams] = useSearchParams();
@@ -47,6 +48,9 @@ export default function ResetPasswordPage() {
   return (
     <div className="min-h-screen bg-auth flex items-center justify-center p-4 relative">
       <ThemeToggle floating />
+      <div className="absolute left-4 top-4">
+        <BackButton fallback="/login" />
+      </div>
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
           <h1 className="text-3xl font-bold text-t-primary">Set a new password</h1>

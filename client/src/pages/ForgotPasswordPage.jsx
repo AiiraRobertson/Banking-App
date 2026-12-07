@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { requestPasswordReset } from '../services/authService';
 import ThemeToggle from '../components/ui/ThemeToggle';
+import BackButton from '../components/ui/BackButton';
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState('');
@@ -32,6 +33,9 @@ export default function ForgotPasswordPage() {
   return (
     <div className="min-h-screen bg-auth flex items-center justify-center p-4 relative">
       <ThemeToggle floating />
+      <div className="absolute left-4 top-4">
+        <BackButton fallback="/login" />
+      </div>
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
           <h1 className="text-3xl font-bold text-t-primary">Forgot password?</h1>
