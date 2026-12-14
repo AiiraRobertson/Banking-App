@@ -92,7 +92,12 @@ export default function AdminUserDetailPage() {
                     </td>
                     <td className="px-6 py-4 text-sm text-t-secondary">{tx.description}</td>
                     <td className="px-6 py-4 text-sm font-medium text-right text-t-primary">
-                      {formatCurrency(tx.amount + (tx.fee_amount || 0), tx.from_currency || tx.currency)}
+                      {formatCurrency(tx.amount, tx.from_currency || tx.currency)}
+                      {tx.fee_amount > 0 && (
+                        <span className="block text-xs font-normal text-t-muted">
+                          Fee: {formatCurrency(tx.fee_amount, tx.from_currency || tx.currency)} · Total debit: {formatCurrency(tx.amount + tx.fee_amount, tx.from_currency || tx.currency)}
+                        </span>
+                      )}
                       {tx.destination_currency && tx.destination_currency !== (tx.from_currency || tx.currency) && (
                         <span className="block text-xs text-t-muted">→ {formatCurrency(tx.destination_amount, tx.destination_currency)}</span>
                       )}

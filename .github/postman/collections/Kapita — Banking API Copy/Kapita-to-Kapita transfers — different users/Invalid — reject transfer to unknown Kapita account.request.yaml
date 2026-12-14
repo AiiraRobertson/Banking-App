@@ -1,0 +1,19 @@
+$kind: http-request
+url: "{{baseUrl}}/api/transactions/transfer"
+method: POST
+headers:
+  Authorization: Bearer {{userToken}}
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "from_account_id": {{userAcctId}},
+      "to_account_number": "9999999999",
+      "amount": 1.00
+    }
+scripts:
+  - type: afterResponse
+    code: pm.test('Unknown destination is rejected', () => pm.response.to.have.status(404));
+    language: text/javascript
+order: 3000

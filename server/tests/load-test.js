@@ -5,9 +5,9 @@
      3. /api/accounts (GET, auth)     — JWT verify + DB read
      4. /api/transactions/transfer    — write path (DB transaction)
    Reports p50/p95/p99 latency, RPS, error rate per scenario.
-   The global rate limiter is 200 req / 15 min, which would dominate the test;
-   we set TEST_BYPASS_LIMIT=1 in env to send X-Forwarded-For headers that vary,
-   defeating IP-based limiting (only valid for localhost capacity profiling). */
+   The API limiter is 600 req / 15 min. Set LOAD_TEST=1 on a local server to
+   bypass that limiter for capacity profiling; production always keeps it on.
+   Authentication-specific limits remain active during the test. */
 
 const BASE = process.env.TEST_BASE || 'http://127.0.0.1:3001';
 const fs = require('fs');

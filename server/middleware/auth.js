@@ -1,4 +1,12 @@
 const jwt = require('jsonwebtoken');
+const { createRateLimiter } = require('./rateLimit');
+
+const authenticatedUserLimiter = createRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  max: 1200,
+  keyGenerator: (req) => String(req.user.id),
+  message: 'Too many requests for this account. Please wait before trying again.'
+});
 
 function authenticate(req, res, next) {
   const header = req.headers.authorization;
@@ -10,7 +18,7 @@ function authenticate(req, res, next) {
   try {
     const payload = jwt.verify(token, process.env.JWT_SECRET, { algorithms: ['HS256'] });
     req.user = { id: payload.id, email: payload.email, role: payload.role };
-    next();
+    return authenticatedUserLimiter(req, res, next);
   } catch {
     return res.status(401).json({ error: 'Invalid or expired token' });
   }

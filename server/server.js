@@ -30,7 +30,8 @@ function startServer() {
   const path = require('path');
   const cors = require('cors');
   const helmet = require('helmet');
-  const rateLimit = require('express-rate-limit');
+  const { createRateLimiter } = require('./middleware/rateLimit');
+  const { requestContext } = require('./middleware/requestContext');
   const { initializeDatabase } = require('./db/schema');
   const { seedDatabase } = require('./db/seed');
   const { errorHandler } = require('./middleware/errorHandler');
@@ -81,6 +82,7 @@ function startServer() {
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization'],
+    exposedHeaders: ['Retry-After', 'RateLimit', 'RateLimit-Policy', 'X-Request-Id'],
     maxAge: 86400, // 24h — browsers cache preflight result, skipping OPTIONS on subsequent calls
     optionsSuccessStatus: 204
   };
@@ -92,18 +94,23 @@ function startServer() {
   app.use(helmet());
   app.use(express.json({ limit: '2mb' }));
 
-  if (process.env.LOAD_TEST !== '1') {
-    // NOTE: in cluster mode this counter is per-worker. Effective cap = max * WORKER_COUNT.
-    // Move to a shared store (Redis) if you need exact global limits across workers.
-    const globalLimiter = rateLimit({
+  if (process.env.TRUST_PROXY_HOPS) {
+    const trustProxyHops = Number(process.env.TRUST_PROXY_HOPS);
+    if (!Number.isInteger(trustProxyHops) || trustProxyHops < 1) {
+      throw new Error('TRUST_PROXY_HOPS must be a positive integer');
+    }
+    app.set('trust proxy', trustProxyHops);
+  }
+
+  app.use(requestContext);
+
+  if (process.env.NODE_ENV === 'production' || process.env.LOAD_TEST !== '1') {
+    const apiLimiter = createRateLimiter({
       windowMs: 15 * 60 * 1000,
-      max: 200,
-      message: { error: 'Too many requests, please try again later' },
-      // Don't count OPTIONS preflights toward the limit — they're issued by the
-      // browser, not the user, and would unfairly burn quota on bursty SPAs.
-      skip: (req) => req.method === 'OPTIONS'
+      max: 600,
+      message: 'Too many API requests. Please wait before trying again.'
     });
-    app.use(globalLimiter);
+    app.use('/api', apiLimiter);
   }
 
   app.get('/health', (req, res) => {
@@ -120,7 +127,12 @@ function startServer() {
   app.use('/api/profile', require('./routes/profile'));
   app.use('/api/admin', require('./routes/admin'));
   app.use('/api/currency', require('./routes/currency'));
-  app.use('/api/wire', require('./routes/wire'));
+  app.use('/api/wire', (_req, res) => {
+    res.status(410).json({
+      error: 'Wire transfer functionality has been removed.',
+      code: 'WIRE_TRANSFERS_REMOVED'
+    });
+  });
   app.use('/api/resources', require('./routes/resources'));
   app.use('/api/beneficiaries', require('./routes/beneficiaries'));
 

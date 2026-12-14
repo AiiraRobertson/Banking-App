@@ -1,0 +1,111 @@
+$kind: collection
+description: |-
+  Combined everyday API requests and security regression tests for the Kapita banking API.
+
+  Setup:
+  1. Start the server with `npm run dev` from the project root (API: http://127.0.0.1:3001).
+  2. Run `00 — Setup (run first)` and execute both demo-user and admin login requests.
+  3. Run requests in `Standard API Requests` for common API operations. Run security folders separately when needed; some requests intentionally submit invalid or adversarial input.
+
+  The demo-user credentials are john@example.com / User1234! and admin credentials are admin@bank.com / Admin123!. Setup populates tokens and account IDs automatically.
+  Use only against your local development server. Security and business-logic tests may create records, alter demo data, trigger rate limits, or intentionally receive errors.
+variables:
+  - key: baseUrl
+    value: http://127.0.0.1:3001
+    disabled: false
+    secret: false
+  - key: userEmail
+    value: john@example.com
+    disabled: false
+    secret: false
+  - key: userPassword
+    value: User1234!
+    disabled: false
+    secret: false
+  - key: adminEmail
+    value: admin@bank.com
+    disabled: false
+    secret: false
+  - key: adminPassword
+    value: Admin123!
+    disabled: false
+    secret: false
+  - key: userToken
+    value: ""
+    disabled: false
+    secret: false
+  - key: adminToken
+    value: ""
+    disabled: false
+    secret: false
+  - key: userAcctId
+    value: ""
+    disabled: false
+    secret: false
+  - key: userSavingsId
+    value: ""
+    disabled: false
+    secret: false
+  - key: otherUserAcctId
+    value: ""
+    disabled: false
+    secret: false
+  - key: otherUserAcctNo
+    value: "1000000001"
+    disabled: false
+    secret: false
+  - key: userBeneId
+    value: ""
+    disabled: false
+    secret: false
+  - key: userPayeeId
+    value: ""
+    disabled: false
+    secret: false
+  - key: wrongPassword
+    value: WRONG_PASS_1!
+    disabled: false
+    secret: false
+  - key: userId
+    value: ""
+    disabled: false
+    secret: false
+  - key: checkingAccountId
+    value: ""
+    disabled: false
+    secret: false
+  - key: savingsAccountId
+    value: ""
+    disabled: false
+    secret: false
+  - key: ngnAccountId
+    value: ""
+    disabled: false
+    secret: false
+  - key: checkingAccountNumber
+    value: ""
+    disabled: false
+    secret: false
+  - key: savingsAccountNumber
+    value: ""
+    disabled: false
+    secret: false
+  - key: transactionId
+    value: ""
+    disabled: false
+    secret: false
+  - key: beneficiaryId
+    value: ""
+    disabled: false
+    secret: false
+  - key: payeeId
+    value: ""
+    disabled: false
+    secret: false
+  - key: quoteId
+    value: ""
+    disabled: false
+    secret: false
+  - key: bearer_token_12np
+    secret: true
+    disabled: false

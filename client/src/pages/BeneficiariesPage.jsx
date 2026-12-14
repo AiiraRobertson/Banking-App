@@ -9,7 +9,7 @@ import {
 const TYPE_LABEL = {
   internal: { label: 'Internal', cls: 'bg-indigo-50 text-indigo-700 border-indigo-200' },
   external: { label: 'External', cls: 'bg-blue-50 text-blue-700 border-blue-200' },
-  wire: { label: 'Wire', cls: 'bg-purple-50 text-purple-700 border-purple-200' },
+  wire: { label: 'Legacy wire contact', cls: 'bg-purple-50 text-purple-700 border-purple-200' },
 };
 
 export default function BeneficiariesPage() {
@@ -70,8 +70,7 @@ export default function BeneficiariesPage() {
   };
 
   const sendTransfer = (b) => {
-    const route = b.type === 'wire' ? '/wire-transfer' : '/transfer';
-    navigate(route, { state: { beneficiary: b } });
+    navigate('/transfer', { state: { beneficiary: b } });
   };
 
   return (
@@ -108,7 +107,7 @@ export default function BeneficiariesPage() {
                 <option value="">All</option>
                 <option value="internal">Internal</option>
                 <option value="external">External</option>
-                <option value="wire">Wire</option>
+                <option value="wire">Legacy wire contact</option>
               </select>
             </div>
           </div>
@@ -251,12 +250,16 @@ export default function BeneficiariesPage() {
                     </div>
                   ) : (
                     <div className="flex items-center gap-2">
-                      <button
-                        onClick={() => sendTransfer(b)}
-                        className="flex-1 px-3 py-1.5 bg-indigo-600 text-white rounded-lg text-sm hover:bg-indigo-700"
-                      >
-                        Send transfer
-                      </button>
+                      {b.type === 'wire' ? (
+                        <span className="flex-1 text-xs text-t-muted">Wire transfers are no longer available.</span>
+                      ) : (
+                        <button
+                          onClick={() => sendTransfer(b)}
+                          className="flex-1 px-3 py-1.5 bg-indigo-600 text-white rounded-lg text-sm hover:bg-indigo-700"
+                        >
+                          Send transfer
+                        </button>
+                      )}
                       <button
                         onClick={() => setConfirmId(b.id)}
                         className="px-3 py-1.5 border border-red-200 text-red-600 rounded-lg text-sm hover:bg-red-50"

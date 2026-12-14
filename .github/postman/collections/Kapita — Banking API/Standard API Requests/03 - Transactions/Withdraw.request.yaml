@@ -1,0 +1,14 @@
+$kind: http-request
+url: "{{baseUrl}}/api/transactions/withdraw"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "account_id": {{checkingAccountId}},
+      "amount": 10,
+      "description": "Postman test withdrawal"
+    }
+order: 3000

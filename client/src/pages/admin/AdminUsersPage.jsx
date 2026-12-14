@@ -28,21 +28,25 @@ export default function AdminUsersPage() {
   };
 
   useEffect(() => {
-    let active = true;
+    const controller = new AbortController();
     const params = { page, limit: 15 };
     if (search) params.search = search;
-    getUsers(params)
+    const timer = setTimeout(() => getUsers(params, { signal: controller.signal })
       .then(res => {
-        if (!active) return;
         setUsers(res.data.users);
         setPagination(res.data.pagination);
         setError('');
       })
       .catch(err => {
-        if (active) setError(err.response?.data?.error || 'Could not load users.');
+        if (!controller.signal.aborted) {
+          setError(err.response?.data?.error || 'Could not load users.');
+        }
       })
-      .finally(() => { if (active) setLoading(false); });
-    return () => { active = false; };
+      .finally(() => { if (!controller.signal.aborted) setLoading(false); }), 300);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
   }, [page, search]);
 
   const handleToggleStatus = async (id) => {

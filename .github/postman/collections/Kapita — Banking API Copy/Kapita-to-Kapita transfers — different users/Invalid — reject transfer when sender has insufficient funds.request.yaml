@@ -1,0 +1,23 @@
+$kind: http-request
+url: "{{baseUrl}}/api/transactions/transfer"
+method: POST
+headers:
+  Authorization: Bearer {{userToken}}
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "from_account_id": {{userAcctId}},
+      "to_account_number": "{{otherUserAcctNo}}",
+      "amount": 1000000.00
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Insufficient funds transfer is rejected', () => {
+        pm.response.to.have.status(400);
+        pm.expect(pm.response.json().error).to.match(/Insufficient funds/i);
+      });
+    language: text/javascript
+order: 4000

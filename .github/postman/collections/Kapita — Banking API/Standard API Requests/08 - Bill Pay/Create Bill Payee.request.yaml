@@ -1,0 +1,21 @@
+$kind: http-request
+url: "{{baseUrl}}/api/billpay/payees"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "payee_name": "Test Utility",
+      "payee_account": "UTILITY-001",
+      "category": "utilities",
+      "nickname": "Electric"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      const body = pm.response.json();
+      if (body.payee) pm.collectionVariables.set('payeeId', body.payee.id);
+    language: text/javascript
+order: 2000

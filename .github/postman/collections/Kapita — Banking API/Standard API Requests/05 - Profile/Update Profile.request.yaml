@@ -1,0 +1,15 @@
+$kind: http-request
+url: "{{baseUrl}}/api/profile"
+method: PUT
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "phone": "555-0123",
+      "email_alerts": true,
+      "sms_alerts": false,
+      "alert_min_amount": 5
+    }
+order: 2000

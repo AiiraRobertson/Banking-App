@@ -1,0 +1,4 @@
+$kind: http-request
+url: "{{baseUrl}}/api/billpay/payees"
+method: GET
+order: 1000

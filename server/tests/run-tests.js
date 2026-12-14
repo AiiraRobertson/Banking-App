@@ -163,6 +163,11 @@ async function regressionTests() {
 
   r = await req('POST', '/api/auth/login', { email: 'admin@bank.com', password: 'Admin123!' });
   adminToken = r.body.token;
+  const adminStats = await req('GET', '/api/admin/stats', null, adminToken);
+  record('REG-06C', 'regression', 'Admin stats include fees charged by currency',
+    adminStats.status === 200 && typeof adminStats.body.stats?.fees_by_currency_24h === 'object'
+      ? 'PASS' : 'FAIL',
+    '200 with fees_by_currency_24h', `${adminStats.status} ${JSON.stringify(adminStats.body.stats?.fees_by_currency_24h)}`, adminStats.ms);
   const adminAccountResponse = await req('GET', '/api/accounts', null, adminToken);
   const adminGhs = (adminAccountResponse.body.accounts || []).find(account => account.currency === 'GHS');
   await req('POST', '/api/transactions/deposit',
@@ -185,33 +190,11 @@ async function regressionTests() {
     { from_account_id: checking.id, to_account_number: '9999999999', amount: 1.00 }, token);
   record('REG-07', 'regression', 'Transfer to non-existent account rejected', r.status === 404 ? 'PASS' : 'FAIL', '404', r.status, r.ms);
 
-  // REG-08 wire countries
+  // REG-08 wire transfer APIs are retired.
   r = await req('GET', '/api/wire/countries', null, token);
-  const wireCountries = r.body.countries?.africa || [];
-  record('REG-08', 'regression', 'Wire countries restricted to Nigeria and Ghana',
-    wireCountries.length === 2 && wireCountries.every(country => ['NG', 'GH'].includes(country.code)) ? 'PASS' : 'FAIL',
-    'NG and GH only', `${r.status} ${wireCountries.map(country => country.code).join(',')}`, r.ms);
-
-  // REG-09 outgoing external wires fail closed until settlement is integrated.
-  r = await req('POST', '/api/wire/quote', { amount: 500, country_code: 'NG' }, token);
-  record('REG-09', 'regression', 'External bank wire quote is unavailable',
-    r.status === 503 ? 'PASS' : 'FAIL', '503 provider unavailable', `${r.status} ${r.body.error || ''}`, r.ms);
-
-  // REG-10 incoming USD wire simulator is limited to USD accounts in NG/GH.
-  r = await req('POST', '/api/wire/receive', {
-    to_account_id: checking.id, amount: 200, country_code: 'NG',
-    sender_name: 'Test Sender', sender_bank: 'Barclays',
-    reference_note: 'Regression incoming'
-  }, token);
-  record('REG-10', 'regression', 'USD wire development simulation credits USD account',
-    r.status === 200 && r.body.simulated && r.body.currency === 'USD' ? 'PASS' : 'FAIL',
-    '200 simulated USD credit', `${r.status} ${r.body.error || ''}`, r.ms);
-  const invalidWireTarget = await req('POST', '/api/wire/receive', {
-    to_account_id: cedis.id, amount: 10, country_code: 'NG',
-    sender_name: 'Test Sender', sender_bank: 'Test Bank'
-  }, token);
-  record('REG-10A', 'regression', 'Incoming wire rejects non-USD destination',
-    invalidWireTarget.status === 400 ? 'PASS' : 'FAIL', '400', invalidWireTarget.status, invalidWireTarget.ms);
+  record('REG-08', 'regression', 'Wire API reports that the feature was removed',
+    r.status === 410 && r.body.code === 'WIRE_TRANSFERS_REMOVED' ? 'PASS' : 'FAIL',
+    '410 WIRE_TRANSFERS_REMOVED', `${r.status} ${r.body.code || ''}`, r.ms);
 
   // REG-11 beneficiary save
   r = await req('POST', '/api/beneficiaries', {
@@ -282,7 +265,7 @@ async function regressionTests() {
   const wireFilterOk = r.status === 200
     && Array.isArray(r.body.transactions)
     && r.body.transactions.every(tx => tx.transaction_type === 'wire_transfer');
-  record('REG-18A', 'regression', 'Wire transfer history filter is accepted',
+  record('REG-18A', 'regression', 'Historical wire transaction records remain filterable',
     wireFilterOk ? 'PASS' : 'FAIL', '200 and only wire transfers',
     `${r.status}, ${r.body.transactions?.length ?? 0} rows`, r.ms);
 

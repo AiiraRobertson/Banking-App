@@ -1,0 +1,8 @@
+$kind: collection
+auth:
+  - id: 9af79d56-6c2c-4993-a5d8-121baf48263d
+    type: bearer
+    name: bearer auth
+    credentials:
+      token: "{{userToken}}"
+order: 2000

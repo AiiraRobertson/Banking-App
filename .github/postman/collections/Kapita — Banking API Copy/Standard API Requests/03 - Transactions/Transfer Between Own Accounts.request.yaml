@@ -1,0 +1,19 @@
+$kind: http-request
+url: "{{baseUrl}}/api/transactions/transfer"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "from_account_id": {{checkingAccountId}},
+      "to_account_id": {{savingsAccountId}},
+      "amount": 10,
+      "description": "Postman test transfer"
+    }
+scripts:
+  - type: afterResponse
+    code: if (pm.response.code === 200) { const body = pm.response.json(); if (body.referenceId) pm.collectionVariables.set('transactionId', body.referenceId); }
+    language: text/javascript
+order: 4000

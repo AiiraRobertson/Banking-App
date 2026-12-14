@@ -1,0 +1,14 @@
+$kind: http-request
+url: "{{baseUrl}}/api/transactions/deposit"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "account_id": {{checkingAccountId}},
+      "amount": 50,
+      "description": "Postman test deposit"
+    }
+order: 2000

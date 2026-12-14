@@ -11,7 +11,6 @@ function formatRate(n) {
 }
 
 export default function CurrencyPage() {
-  const navigate = useNavigate();
   const [base, setBase] = useState('USD');
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);

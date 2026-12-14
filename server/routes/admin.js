@@ -28,12 +28,19 @@ router.get('/stats', (req, res) => {
     WHERE created_at >= datetime('now', '-24 hours')
     GROUP BY currency
   `).all();
+  const feesByCurrency = db.prepare(`
+    SELECT currency, COALESCE(SUM(fee_amount), 0) AS amount
+    FROM transactions
+    WHERE created_at >= datetime('now', '-24 hours')
+    GROUP BY currency
+  `).all();
 
   res.json({
     stats: {
       ...stats,
       balances_by_currency: Object.fromEntries(accountBalances.map(row => [row.currency, row.amount])),
-      volume_by_currency_24h: Object.fromEntries(transactionVolumes.map(row => [row.currency, row.amount]))
+      volume_by_currency_24h: Object.fromEntries(transactionVolumes.map(row => [row.currency, row.amount])),
+      fees_by_currency_24h: Object.fromEntries(feesByCurrency.map(row => [row.currency, row.amount]))
     }
   });
 });

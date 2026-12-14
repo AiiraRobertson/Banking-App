@@ -45,7 +45,7 @@ router.post('/', [
   body('swift_code').optional({ checkFalsy: true }).trim().isLength({ max: 11 }),
   body('iban').optional({ checkFalsy: true }).trim().isLength({ max: 40 }),
   body('routing_number').optional({ checkFalsy: true }).trim().isLength({ max: 20 }),
-  body('type').optional().isIn(['internal', 'external', 'wire']),
+  body('type').optional().isIn(['internal', 'external']),
   body('currency').optional({ checkFalsy: true }).trim().isLength({ max: 3 }),
   handleValidation
 ], (req, res) => {

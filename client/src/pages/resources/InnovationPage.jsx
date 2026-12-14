@@ -3,7 +3,7 @@ import ResourcePageLayout from './ResourcePageLayout';
 const initiatives = [
   { title: 'Live FX Engine', body: 'Sub-second mid-market exchange rates aggregated from six liquidity providers. Updated every 15 minutes with full audit trail.', stage: 'Live' },
   { title: 'Open Banking APIs', body: 'OAuth-secured APIs for fintech partners to initiate payments and read account data with customer consent.', stage: 'Live' },
-  { title: 'Instant Settlement Network', body: 'Direct settlement rails with 12 partner banks, reducing wire delivery from days to under 60 seconds in supported corridors.', stage: 'Beta' },
+  { title: 'Cross-Border Kapita Network', body: 'Secure wallet-to-wallet transfers for eligible Kapita users in supported corridors.', stage: 'Beta' },
   { title: 'AI Fraud Shield', body: 'Behavioral ML model that scores every transaction in <50ms. Catches account takeover and authorized push payment fraud in real time.', stage: 'Beta' },
   { title: 'Multi-Currency Wallets', body: 'Hold balances in any of our 21 supported currencies and convert on-demand without round-tripping through USD.', stage: 'Coming 2027' },
   { title: 'Programmable Payments', body: 'Conditional transfers triggered by webhooks, schedules, or smart-contract events. For payroll, escrow, and SaaS.', stage: 'Coming 2027' },

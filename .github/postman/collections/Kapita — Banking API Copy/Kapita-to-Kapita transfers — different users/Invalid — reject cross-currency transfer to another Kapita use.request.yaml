@@ -1,0 +1,25 @@
+$kind: http-request
+name: Invalid — reject cross-currency transfer to another Kapita user
+url: "{{baseUrl}}/api/transactions/transfer"
+method: POST
+headers:
+  Authorization: Bearer {{userToken}}
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "from_account_id": {{userAcctId}},
+      "to_account_number": "{{otherUserGhsAcctNo}}",
+      "amount": 1.00
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      const result = pm.response.json();
+      pm.test('Cross-currency transfer is rejected', () => {
+        pm.response.to.have.status(400);
+        pm.expect(result.code).to.eql('CURRENCY_MISMATCH');
+      });
+    language: text/javascript
+order: 2000

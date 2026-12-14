@@ -1,0 +1,31 @@
+$kind: http-request
+url: "{{baseUrl}}/api/transactions/transfer"
+method: POST
+headers:
+  Authorization: Bearer {{userToken}}
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "from_account_id": {{userAcctId}},
+      "to_account_number": "{{otherUserAcctNo}}",
+      "amount": 10.00,
+      "description": "Postman Kapita-to-Kapita test"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      const result = pm.response.json();
+      pm.test('Cross-user Kapita transfer succeeds', () => {
+        pm.response.to.have.status(200);
+        pm.expect(result.message).to.eql('Transfer successful');
+        pm.expect(result.referenceId).to.be.a('string');
+        pm.expect(result.currency).to.eql('USD');
+        pm.expect(result.recipientAmount).to.eql(10);
+        pm.expect(result.feeAmount).to.eql(0.01);
+        pm.expect(result.totalDeducted).to.eql(10.01);
+        pm.expect(result.toAccountNumber).to.eql(pm.collectionVariables.get('otherUserAcctNo'));
+      });
+    language: text/javascript
+order: 1000

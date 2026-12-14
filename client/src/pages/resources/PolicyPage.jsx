@@ -56,8 +56,8 @@ export default function PolicyPage() {
           </p>
           <ul className="list-disc pl-5 space-y-1.5 mt-3 text-amber-900">
             <li><strong>Default lock window:</strong> 30 days from the most recent qualifying credit. The minimum permitted window is 15 days.</li>
-            <li><strong>Auto-renewal on deposit:</strong> Every deposit, internal transfer, or incoming wire that credits a savings account resets the maturity date to <em>now + lock window</em> — or extends it, whichever is later. Your savings stay productive only while locked.</li>
-            <li><strong>Restricted operations during lock:</strong> withdrawals, outgoing transfers, outgoing wires, and bill payments from a locked savings account are blocked and will return an HTTP 423 (<code>SAVINGS_LOCKED</code>) response. Incoming credits are always permitted.</li>
+            <li><strong>Auto-renewal on deposit:</strong> Every deposit or internal transfer that credits a savings account resets the maturity date to <em>now + lock window</em> — or extends it, whichever is later. Your savings stay productive only while locked.</li>
+            <li><strong>Restricted operations during lock:</strong> withdrawals, outgoing transfers, and bill payments from a locked savings account are blocked and will return an HTTP 423 (<code>SAVINGS_LOCKED</code>) response. Incoming credits are always permitted.</li>
             <li><strong>Maturity:</strong> when the lock expires, the account becomes a normal demand-savings account. The next deposit will start a fresh lock cycle automatically.</li>
             <li><strong>Visibility:</strong> the dashboard, accounts list, and account-detail page each surface the current lock status, days remaining, and the maturity date so you always know when funds become available.</li>
             <li><strong>Hardship requests:</strong> emergency early-release is reviewed case-by-case via <strong>support@kapita.example</strong>. Approval may incur an early-release adjustment.</li>

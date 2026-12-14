@@ -29,12 +29,20 @@ export default function AdminDashboardPage() {
       label: `${currency} Volume (24h)`,
       value: formatCurrency(stats.volume_by_currency_24h?.[currency] || 0, currency),
       color: 'text-red-600'
+    })),
+    ...['USD', 'NGN', 'GHS'].map(currency => ({
+      label: `${currency} Fees Charged (24h)`,
+      value: formatCurrency(stats.fees_by_currency_24h?.[currency] || 0, currency),
+      color: 'text-amber-600'
     }))
   ];
 
   return (
     <div className="space-y-6">
       <h1 className="text-2xl font-bold text-t-primary">Admin Dashboard</h1>
+      <p className="text-sm text-t-tertiary">
+        Fee cards show transaction fees charged in the last 24 hours. Open All Transactions for fee details; fees are recorded on transactions, not held in a separate account.
+      </p>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {cards.map(c => (
@@ -52,7 +60,7 @@ export default function AdminDashboardPage() {
         </Link>
         <Link to="/admin/transactions" className="bg-surface rounded-xl shadow-sm border border-b-secondary p-6 text-center hover:shadow-md transition-shadow">
           <p className="text-lg font-semibold text-t-primary">All Transactions</p>
-          <p className="text-sm text-t-tertiary mt-1">Monitor system-wide transactions</p>
+          <p className="text-sm text-t-tertiary mt-1">Review transaction amounts, fees, and account activity</p>
         </Link>
         <Link to="/admin/accounts" className="bg-surface rounded-xl shadow-sm border border-b-secondary p-6 text-center hover:shadow-md transition-shadow">
           <p className="text-lg font-semibold text-t-primary">All Accounts</p>

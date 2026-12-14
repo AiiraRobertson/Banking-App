@@ -18,7 +18,6 @@ import AccountsPage from './pages/AccountsPage';
 import AccountDetailPage from './pages/AccountDetailPage';
 import CurrencyConversionPage from './pages/CurrencyConversionPage';
 import TransferPage from './pages/TransferPage';
-import WireTransferPage from './pages/WireTransferPage';
 import TransactionHistoryPage from './pages/TransactionHistoryPage';
 import BillPayPage from './pages/BillPayPage';
 import ServicesPage from './pages/ServicesPage';
@@ -45,6 +44,7 @@ import ComplaintPage from './pages/resources/ComplaintPage';
 import FeedbackPage from './pages/resources/FeedbackPage';
 import ReviewsPage from './pages/resources/ReviewsPage';
 import { NavigationHistoryTracker } from './components/ui/BackButton';
+import RateLimitNotice from './components/ui/RateLimitNotice';
 
 function CatchAllRedirect() {
   const { isAuthenticated, isLoading } = useAuth();
@@ -59,6 +59,7 @@ export default function App() {
       <NotificationProvider>
         <BrowserRouter>
           <NavigationHistoryTracker />
+          <RateLimitNotice />
           <Routes>
             <Route path="/welcome" element={<PublicRoute><LandingPage /></PublicRoute>} />
             <Route path="/login" element={<PublicRoute><LoginPage /></PublicRoute>} />
@@ -85,7 +86,6 @@ export default function App() {
               <Route path="accounts/:id" element={<AccountDetailPage />} />
               <Route path="convert" element={<CurrencyConversionPage />} />
               <Route path="transfer" element={<TransferPage />} />
-              <Route path="wire-transfer" element={<WireTransferPage />} />
               <Route path="beneficiaries" element={<BeneficiariesPage />} />
               <Route path="transactions" element={<TransactionHistoryPage />} />
               <Route path="bill-pay" element={<ServicesPage />} />

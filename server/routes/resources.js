@@ -1,15 +1,15 @@
 const express = require('express');
 const { body } = require('express-validator');
-const rateLimit = require('express-rate-limit');
+const { createRateLimiter } = require('../middleware/rateLimit');
 const db = require('../db/database');
 const { handleValidation } = require('../middleware/validate');
 
 const router = express.Router();
 
-const submitLimiter = rateLimit({
+const submitLimiter = createRateLimiter({
   windowMs: 15 * 60 * 1000,
   max: 20,
-  message: { error: 'Too many submissions, please try again later' }
+  message: 'Too many submissions. Please wait before trying again.'
 });
 
 router.post('/contact', submitLimiter, [

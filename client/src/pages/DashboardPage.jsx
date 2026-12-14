@@ -170,7 +170,6 @@ export default function DashboardPage() {
               { to: '/add-money', label: 'Add money', icon: 'M12 4v16m8-8H4', accent: 'var(--brand-teal)' },
               { to: '/transfer', label: 'Transfer', icon: 'M8 7h12m0 0l-4-4m4 4-4 4m0 6H4m0 0l4 4m-4-4l4-4', accent: 'var(--brand-indigo)' },
               { to: '/bill-pay', label: 'Bill pay', icon: 'M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z', accent: 'var(--brand-pink)' },
-              { to: '/wire-transfer', label: 'Receive USD', icon: 'M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z', accent: 'var(--brand-sky)' },
               { to: '/convert', label: 'Convert currency', icon: 'M4 7h13m0 0-3-3m3 3-3 3M20 17H7m0 0 3 3m-3-3 3-3', accent: 'var(--brand-yellow)', ink: '#604600', darkInk: '#ffe6a3' },
               { to: '/beneficiaries', label: 'Beneficiaries', icon: 'M16 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2m16 0v-2a4 4 0 00-3-3.87M14 3.13a4 4 0 010 7.75M14 7a4 4 0 11-8 0 4 4 0 018 0z', accent: 'var(--brand-coral)' },
               { to: '/airtime', label: 'Buy airtime', icon: 'M12 8v8m-4-4h8m7 0a11 11 0 11-22 0 11 11 0 0122 0z', accent: 'var(--brand-purple)' },

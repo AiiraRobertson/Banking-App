@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { getAccounts, lookupAccountByNumber } from '../services/accountService';
 import { getTransactions, transfer } from '../services/transactionService';
+import { convertCurrency, getExchangeQuote } from '../services/exchangeService';
 import { saveBeneficiary } from '../services/beneficiaryService';
 import BeneficiaryAutocomplete from '../components/BeneficiaryAutocomplete';
 import { formatCurrency } from '../utils/formatCurrency';
@@ -20,6 +21,7 @@ export default function TransferPage() {
   const [beneficiaryNickname, setBeneficiaryNickname] = useState('');
   const [saveRecipient, setSaveRecipient] = useState(true);
   const [amount, setAmount] = useState('');
+  const [exchangeQuote, setExchangeQuote] = useState(null);
   const [description, setDescription] = useState('');
   const [lookup, setLookup] = useState({ status: 'idle', data: null });
   const [loading, setLoading] = useState(true);
@@ -51,9 +53,7 @@ export default function TransferPage() {
   const sourceAccount = accounts.find(account => String(account.id) === accountId);
   const sourceLock = getMaturityInfo(sourceAccount);
   const destinationAccount = accounts.find(account => String(account.id) === destinationAccountId);
-  const compatibleOwnAccounts = accounts.filter(account =>
-    account.id !== sourceAccount?.id && account.currency === sourceAccount?.currency
-  );
+  const ownDestinationAccounts = accounts.filter(account => account.id !== sourceAccount?.id);
   const feeAmount = Math.round((Number(amount) || 0) * TRANSFER_FEE_RATE * 100) / 100;
   const totalDeducted = Math.round(((Number(amount) || 0) + feeAmount) * 100) / 100;
   const projectedBalance = (sourceAccount?.balance || 0) - totalDeducted;
@@ -63,6 +63,9 @@ export default function TransferPage() {
   const currencyMismatch = transferMode === 'other'
     && lookup.status === 'found'
     && sourceAccount?.currency !== recipientCurrency;
+  const ownCurrencyMismatch = transferMode === 'own'
+    && Boolean(sourceAccount && destinationAccount)
+    && sourceAccount.currency !== destinationAccount.currency;
 
   useEffect(() => {
     if (transferMode !== 'other' || !/^\d{10}$/.test(destinationAccountNumber.trim())) return undefined;
@@ -88,8 +91,7 @@ export default function TransferPage() {
     getTransactions({ type: 'transfer', limit: 5, page: 1 })
       .then(response => {
         setRecentTransfers((response.data.transactions || [])
-          .filter(transaction => transaction.transaction_type === 'transfer'
-            && !transaction.description?.startsWith('Currency conversion:')));
+          .filter(transaction => transaction.transaction_type === 'transfer'));
         setRecentTransfersLoaded(true);
       })
       .catch(() => setRecentTransfersError('Could not load recent transfers. Please try again.'))
@@ -104,6 +106,7 @@ export default function TransferPage() {
 
   const resetForm = () => {
     setAmount('');
+    setExchangeQuote(null);
     setDescription('');
     setDestinationAccountId('');
     setDestinationAccountNumber('');
@@ -116,7 +119,7 @@ export default function TransferPage() {
     setWarning('');
   };
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
     setError('');
     const numericAmount = Number(amount);
@@ -132,10 +135,34 @@ export default function TransferPage() {
       setError(`This savings account is locked until ${formatMaturityDate(sourceLock.maturesAt)}.`);
       return;
     }
+    let quote = null;
     if (transferMode === 'own') {
-      if (!destinationAccount || destinationAccount.currency !== sourceAccount.currency) {
-        setError('Choose a destination account with the same currency.');
+      if (!destinationAccount) {
+        setError('Choose a destination account.');
         return;
+      }
+      if (destinationAccount.id === sourceAccount.id) {
+        setError('Choose a different destination account.');
+        return;
+      }
+      if (destinationAccount.currency !== sourceAccount.currency) {
+        setSubmitting(true);
+        try {
+          const response = await getExchangeQuote({
+            from_account_id: sourceAccount.id,
+            to_account_id: destinationAccount.id,
+            amount: numericAmount
+          });
+          quote = response.data;
+          setExchangeQuote(quote);
+        } catch (err) {
+          setError(err.response?.data?.error || 'Could not calculate an exchange quote.');
+          return;
+        } finally {
+          setSubmitting(false);
+        }
+      } else {
+        setExchangeQuote(null);
       }
     } else {
       if (!/^\d{10}$/.test(destinationAccountNumber.trim())) {
@@ -155,8 +182,9 @@ export default function TransferPage() {
         return;
       }
     }
-    if (totalDeducted > sourceAccount.balance) {
-      setError(`Insufficient funds. This transfer needs ${formatCurrency(totalDeducted, sourceAccount.currency)} including the fee.`);
+    const amountToDebit = quote?.totalDeducted ?? totalDeducted;
+    if (amountToDebit > sourceAccount.balance) {
+      setError(`Insufficient funds. This transfer needs ${formatCurrency(amountToDebit, sourceAccount.currency)} including the fee.`);
       return;
     }
     setShowConfirm(true);
@@ -175,7 +203,9 @@ export default function TransferPage() {
       if (transferMode === 'own') payload.to_account_id = Number(destinationAccountId);
       else payload.to_account_number = destinationAccountNumber.trim();
 
-      const response = await transfer(payload);
+      const response = transferMode === 'own' && ownCurrencyMismatch
+        ? await convertCurrency(exchangeQuote.quoteId)
+        : await transfer(payload);
       const result = response.data;
       let saveWarning = '';
       if (transferMode === 'other' && saveRecipient && destinationAccountNumber) {
@@ -194,12 +224,16 @@ export default function TransferPage() {
       setSuccess({
         message: result.message,
         referenceId: result.referenceId,
-        newBalance: result.newBalance,
+        sourceAmount: result.sourceAmount ?? result.recipientAmount,
+        sourceCurrency: result.fromCurrency ?? result.currency,
+        destinationAmount: result.destinationAmount ?? result.recipientAmount,
+        destinationCurrency: result.toCurrency ?? result.currency,
+        newBalance: result.newSourceBalance ?? result.newBalance,
+        newDestinationBalance: result.newDestinationBalance ?? result.newToBalance,
         feeAmount: result.feeAmount,
         totalDeducted: result.totalDeducted,
-        currency: result.currency,
-        recipientAmount: result.recipientAmount
       });
+      setExchangeQuote(null);
       setWarning(saveWarning);
       setShowConfirm(false);
       try {
@@ -232,7 +266,7 @@ export default function TransferPage() {
     <div className="max-w-2xl mx-auto space-y-6">
       <div>
         <h1 className="text-2xl font-bold text-t-primary">Transfer</h1>
-        <p className="text-t-tertiary">Send money between matching-currency accounts or to an eligible Kapita user in Nigeria or Ghana.</p>
+        <p className="text-t-tertiary">Move money between your accounts or send money to an eligible Kapita user in Nigeria or Ghana.</p>
       </div>
 
       <Link to="/add-money" className="block rounded-lg border border-green-200 bg-green-50 px-4 py-3 transition-colors hover:bg-green-100">
@@ -314,9 +348,15 @@ export default function TransferPage() {
             <h2 className="text-lg font-semibold text-t-primary">{success.message}</h2>
             <p className="text-sm text-t-tertiary">Reference: {success.referenceId}</p>
             <div className="space-y-1 text-sm text-t-tertiary">
-              <p>Transfer amount: {formatCurrency(success.recipientAmount, success.currency)}</p>
-              <p>Fee: {formatCurrency(success.feeAmount, success.currency)} · Total debited: {formatCurrency(success.totalDeducted, success.currency)}</p>
-              <p>New balance: {formatCurrency(success.newBalance, success.currency)}</p>
+              <p>Transferred: {formatCurrency(success.sourceAmount, success.sourceCurrency)}</p>
+              {success.sourceCurrency !== success.destinationCurrency && (
+                <p>Received: {formatCurrency(success.destinationAmount, success.destinationCurrency)}</p>
+              )}
+              <p>Fee: {formatCurrency(success.feeAmount, success.sourceCurrency)} · Total debited: {formatCurrency(success.totalDeducted, success.sourceCurrency)}</p>
+              <p>Source balance: {formatCurrency(success.newBalance, success.sourceCurrency)}</p>
+              {success.newDestinationBalance != null && (
+                <p>Destination balance: {formatCurrency(success.newDestinationBalance, success.destinationCurrency)}</p>
+              )}
             </div>
             {warning && <p role="status" className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900">{warning}</p>}
             <button type="button" onClick={resetForm} className="rounded-lg bg-indigo-600 px-4 py-2 font-medium text-white hover:bg-indigo-700">New Transfer</button>
@@ -330,10 +370,12 @@ export default function TransferPage() {
               <select
                 id="source-account"
                 value={accountId}
+                disabled={submitting}
                 onChange={event => {
                   const nextAccount = accounts.find(account => String(account.id) === event.target.value);
                   setAccountId(event.target.value);
-                  if (destinationAccount && destinationAccount.currency !== nextAccount?.currency) setDestinationAccountId('');
+                  if (destinationAccount?.id === nextAccount?.id) setDestinationAccountId('');
+                  setExchangeQuote(null);
                 }}
                 required
                 className="w-full rounded-lg border border-b-input px-3 py-2"
@@ -358,26 +400,42 @@ export default function TransferPage() {
             <fieldset>
               <legend className="mb-2 block text-sm font-medium text-t-secondary">Transfer To</legend>
               <div className="mb-3 flex flex-wrap gap-2">
-                <button type="button" onClick={() => setTransferMode('own')} aria-pressed={transferMode === 'own'}
+                <button type="button" disabled={submitting} onClick={() => {
+                  setTransferMode('own');
+                  setExchangeQuote(null);
+                }} aria-pressed={transferMode === 'own'}
                   className={`rounded-full px-3 py-1 text-xs ${transferMode === 'own' ? 'bg-indigo-600 text-white' : 'bg-elevated text-t-secondary'}`}>
                   My Account
                 </button>
-                <button type="button" onClick={() => setTransferMode('other')} aria-pressed={transferMode === 'other'}
+                <button type="button" disabled={submitting} onClick={() => {
+                  setTransferMode('other');
+                  setExchangeQuote(null);
+                }} aria-pressed={transferMode === 'other'}
                   className={`rounded-full px-3 py-1 text-xs ${transferMode === 'other' ? 'bg-indigo-600 text-white' : 'bg-elevated text-t-secondary'}`}>
                   Kapita User
                 </button>
               </div>
 
               {transferMode === 'own' ? (
-                <select value={destinationAccountId} onChange={event => setDestinationAccountId(event.target.value)} required
-                  className="w-full rounded-lg border border-b-input px-3 py-2">
-                  <option value="">Select same-currency destination account</option>
-                  {compatibleOwnAccounts.map(account => (
-                    <option key={account.id} value={account.id}>
-                      {account.currency} {account.account_type} (****{account.account_number.slice(-4)}) · {formatCurrency(account.balance, account.currency)}
-                    </option>
-                  ))}
-                </select>
+                <>
+                  <select value={destinationAccountId} disabled={submitting} onChange={event => {
+                    setDestinationAccountId(event.target.value);
+                    setExchangeQuote(null);
+                  }} required
+                    className="w-full rounded-lg border border-b-input px-3 py-2">
+                    <option value="">Select destination account</option>
+                    {ownDestinationAccounts.map(account => (
+                      <option key={account.id} value={account.id}>
+                        {account.currency} {account.account_type} (****{account.account_number.slice(-4)}) · {formatCurrency(account.balance, account.currency)}
+                      </option>
+                    ))}
+                  </select>
+                  {ownCurrencyMismatch && (
+                    <p role="note" className="mt-2 rounded-lg border border-amber-300 bg-amber-50 p-3 text-xs text-amber-950">
+                      This transfer converts {sourceAccount.currency} to {destinationAccount.currency} using development test rates, not live market rates. Cross-currency conversions are unavailable in production.
+                    </p>
+                  )}
+                </>
               ) : (
                 <div className="space-y-2">
                   <BeneficiaryAutocomplete
@@ -417,7 +475,11 @@ export default function TransferPage() {
             <div>
               <label htmlFor="transfer-amount" className="mb-1 block text-sm font-medium text-t-secondary">Amount ({sourceAccount?.currency || 'account currency'})</label>
               <input id="transfer-amount" type="number" min="0.01" max="1000000" step="0.01" value={amount}
-                onChange={event => setAmount(event.target.value)} required className="w-full rounded-lg border border-b-input px-3 py-2" placeholder="0.00" />
+                disabled={submitting}
+                onChange={event => {
+                  setAmount(event.target.value);
+                  setExchangeQuote(null);
+                }} required className="w-full rounded-lg border border-b-input px-3 py-2" placeholder="0.00" />
             </div>
 
             <div>
@@ -426,7 +488,7 @@ export default function TransferPage() {
                 onChange={event => setDescription(event.target.value)} className="w-full rounded-lg border border-b-input px-3 py-2" placeholder="What's this for?" />
             </div>
 
-            {amount && (
+            {amount && !ownCurrencyMismatch && (
               <div className="rounded-lg bg-elevated p-3 text-sm">
                 <div className="flex justify-between"><span className="text-t-tertiary">Transfer fee (0.1%)</span><span>{formatCurrency(feeAmount, sourceAccount?.currency)}</span></div>
                 <div className="mt-1 flex justify-between border-t border-b-secondary pt-2 font-semibold"><span>Total debited</span><span>{formatCurrency(totalDeducted, sourceAccount?.currency)}</span></div>
@@ -435,7 +497,7 @@ export default function TransferPage() {
 
             <button type="submit" disabled={submitting || !sourceAccount || sourceLock.locked}
               className="w-full rounded-lg bg-indigo-600 py-2.5 font-medium text-white hover:bg-indigo-700 disabled:opacity-50">
-              Review Transfer
+              {submitting && ownCurrencyMismatch ? 'Getting exchange quote…' : 'Review Transfer'}
             </button>
           </form>
         )}
@@ -453,15 +515,29 @@ export default function TransferPage() {
               <div className="flex justify-between gap-3"><dt className="text-t-tertiary">To</dt><dd className="text-right">{transferMode === 'own'
                 ? `${destinationAccount?.currency} ${destinationAccount?.account_type} · ****${destinationAccount?.account_number.slice(-4)}`
                 : (lookup.data?.account_name || recipientName || destinationAccountNumber)}</dd></div>
-              <div className="flex justify-between gap-3"><dt className="text-t-tertiary">Amount</dt><dd>{formatCurrency(Number(amount), sourceAccount?.currency)}</dd></div>
-              <div className="flex justify-between gap-3"><dt className="text-t-tertiary">Fee (0.1%)</dt><dd>{formatCurrency(feeAmount, sourceAccount?.currency)}</dd></div>
-              <div className="flex justify-between gap-3 border-t border-b-secondary pt-2 font-semibold"><dt>Total debit</dt><dd>{formatCurrency(totalDeducted, sourceAccount?.currency)}</dd></div>
-              <div className="flex justify-between gap-3"><dt className="text-t-tertiary">Balance after</dt><dd>{formatCurrency(projectedBalance, sourceAccount?.currency)}</dd></div>
+              {exchangeQuote ? (
+                <>
+                  <div className="flex justify-between gap-3"><dt className="text-t-tertiary">You send</dt><dd>{formatCurrency(exchangeQuote.sourceAmount, exchangeQuote.fromCurrency)}</dd></div>
+                  <div className="flex justify-between gap-3"><dt className="text-t-tertiary">Exchange rate</dt><dd>1 {exchangeQuote.fromCurrency} = {exchangeQuote.exchangeRate.toLocaleString('en-US', { maximumSignificantDigits: 8 })} {exchangeQuote.toCurrency}</dd></div>
+                  <div className="flex justify-between gap-3"><dt className="text-t-tertiary">Conversion fee (0.4%)</dt><dd>{formatCurrency(exchangeQuote.feeAmount, exchangeQuote.fromCurrency)}</dd></div>
+                  <div className="flex justify-between gap-3"><dt className="text-t-tertiary">Destination receives</dt><dd>{formatCurrency(exchangeQuote.destinationAmount, exchangeQuote.toCurrency)}</dd></div>
+                  <div className="flex justify-between gap-3 border-t border-b-secondary pt-2 font-semibold"><dt>Total debit</dt><dd>{formatCurrency(exchangeQuote.totalDeducted, exchangeQuote.fromCurrency)}</dd></div>
+                  <div className="flex justify-between gap-3"><dt className="text-t-tertiary">Source balance after</dt><dd>{formatCurrency(sourceAccount.balance - exchangeQuote.totalDeducted, sourceAccount.currency)}</dd></div>
+                  <p className="text-xs text-amber-900">Development test rate only · Quote expires {new Date(exchangeQuote.expiresAt).toLocaleTimeString()}.</p>
+                </>
+              ) : (
+                <>
+                  <div className="flex justify-between gap-3"><dt className="text-t-tertiary">Amount</dt><dd>{formatCurrency(Number(amount), sourceAccount?.currency)}</dd></div>
+                  <div className="flex justify-between gap-3"><dt className="text-t-tertiary">Fee (0.1%)</dt><dd>{formatCurrency(feeAmount, sourceAccount?.currency)}</dd></div>
+                  <div className="flex justify-between gap-3 border-t border-b-secondary pt-2 font-semibold"><dt>Total debit</dt><dd>{formatCurrency(totalDeducted, sourceAccount?.currency)}</dd></div>
+                  <div className="flex justify-between gap-3"><dt className="text-t-tertiary">Balance after</dt><dd>{formatCurrency(projectedBalance, sourceAccount?.currency)}</dd></div>
+                </>
+              )}
             </dl>
             {error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
             <div className="flex gap-3">
               <button type="button" onClick={() => setShowConfirm(false)} disabled={submitting} className="flex-1 rounded-lg bg-elevated px-4 py-2.5 font-medium text-t-secondary hover:bg-hover">Back</button>
-              <button type="button" onClick={handleTransfer} disabled={submitting || projectedBalance < 0} className="flex-1 rounded-lg bg-indigo-600 px-4 py-2.5 font-medium text-white hover:bg-indigo-700 disabled:opacity-50">
+              <button type="button" onClick={handleTransfer} disabled={submitting || (exchangeQuote ? exchangeQuote.totalDeducted > sourceAccount.balance : projectedBalance < 0)} className="flex-1 rounded-lg bg-indigo-600 px-4 py-2.5 font-medium text-white hover:bg-indigo-700 disabled:opacity-50">
                 {submitting ? 'Sending…' : 'Confirm Transfer'}
               </button>
             </div>

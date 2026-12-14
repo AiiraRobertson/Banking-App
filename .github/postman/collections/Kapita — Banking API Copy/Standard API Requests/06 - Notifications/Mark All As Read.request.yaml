@@ -1,0 +1,4 @@
+$kind: http-request
+url: "{{baseUrl}}/api/notifications/read-all"
+method: PUT
+order: 3000

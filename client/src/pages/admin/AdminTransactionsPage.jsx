@@ -60,6 +60,7 @@ export default function AdminTransactionsPage() {
                   <th className="px-4 py-3 text-left text-xs font-medium text-t-tertiary uppercase">To</th>
                   <th className="px-4 py-3 text-left text-xs font-medium text-t-tertiary uppercase">Description</th>
                   <th className="px-4 py-3 text-right text-xs font-medium text-t-tertiary uppercase">Amount</th>
+                  <th className="px-4 py-3 text-right text-xs font-medium text-t-tertiary uppercase">Fee charged</th>
                   <th className="px-4 py-3 text-left text-xs font-medium text-t-tertiary uppercase">Status</th>
                 </tr>
               </thead>
@@ -86,9 +87,17 @@ export default function AdminTransactionsPage() {
                     </td>
                     <td className="px-4 py-3 text-sm text-t-secondary">{tx.description}</td>
                     <td className="px-4 py-3 text-sm font-medium text-right text-t-primary">
-                      {formatCurrency(tx.amount + (tx.fee_amount || 0), tx.from_currency || tx.currency)}
+                      {formatCurrency(tx.amount, tx.from_currency || tx.currency)}
                       {tx.destination_currency && tx.destination_currency !== (tx.from_currency || tx.currency) && (
                         <span className="block text-xs font-normal text-t-muted">→ {formatCurrency(tx.destination_amount, tx.destination_currency)}</span>
+                      )}
+                    </td>
+                    <td className="px-4 py-3 text-sm text-right text-t-secondary">
+                      {formatCurrency(tx.fee_amount || 0, tx.from_currency || tx.currency)}
+                      {tx.fee_amount > 0 && (
+                        <span className="block text-xs text-t-muted">
+                          Total debit: {formatCurrency(tx.amount + tx.fee_amount, tx.from_currency || tx.currency)}
+                        </span>
                       )}
                     </td>
                     <td className="px-4 py-3">

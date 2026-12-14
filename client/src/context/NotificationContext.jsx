@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import NotificationContext from './NotificationContextValue';
 import { useAuth } from './useAuth';
 import * as notificationService from '../services/notificationService';
@@ -6,31 +6,37 @@ import * as notificationService from '../services/notificationService';
 export function NotificationProvider({ children }) {
   const { isAuthenticated } = useAuth();
   const [unreadCount, setUnreadCount] = useState(0);
+  const pendingRefresh = useRef(null);
 
-  const refreshCount = useCallback(async () => {
-    if (!isAuthenticated) return;
-    try {
-      const res = await notificationService.getUnreadCount();
-      setUnreadCount(res.data.count);
-    } catch (error) {
-      console.error('Failed to refresh notification count:', error);
-    }
+  const refreshCount = useCallback(() => {
+    if (!isAuthenticated || document.visibilityState === 'hidden') return Promise.resolve();
+    if (pendingRefresh.current) return pendingRefresh.current;
+
+    const request = notificationService.getUnreadCount()
+      .then(res => setUnreadCount(res.data.count))
+      .catch(error => {
+        console.error('Failed to refresh notification count:', error);
+      })
+      .finally(() => {
+        if (pendingRefresh.current === request) pendingRefresh.current = null;
+      });
+    pendingRefresh.current = request;
+    return request;
   }, [isAuthenticated]);
 
   useEffect(() => {
     if (!isAuthenticated) return undefined;
-    let active = true;
-    notificationService.getUnreadCount()
-      .then(res => {
-        if (active) setUnreadCount(res.data.count);
-      })
-      .catch(error => {
-        console.error('Failed to refresh notification count:', error);
-      });
-    const interval = setInterval(refreshCount, 30000);
+    void refreshCount();
+    const interval = setInterval(() => {
+      if (document.visibilityState === 'visible') void refreshCount();
+    }, 60000);
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible') void refreshCount();
+    };
+    document.addEventListener('visibilitychange', handleVisibilityChange);
     return () => {
-      active = false;
       clearInterval(interval);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
     };
   }, [isAuthenticated, refreshCount]);
 

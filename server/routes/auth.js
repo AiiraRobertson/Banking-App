@@ -12,20 +12,20 @@ const {
   sendPasswordResetEmail,
   validatePasswordResetEmailConfig,
 } = require('../services/passwordResetEmail');
-const rateLimit = require('express-rate-limit');
+const { createRateLimiter, respondRateLimited } = require('../middleware/rateLimit');
 
 const router = express.Router();
 
-const authLimiter = rateLimit({
+const authLimiter = createRateLimiter({
   windowMs: 15 * 60 * 1000,
   max: 10,
-  message: { error: 'Too many attempts, please try again later' }
+  message: 'Too many sign-in or registration attempts. Please wait before trying again.'
 });
 
-const passwordResetLimiter = rateLimit({
+const passwordResetLimiter = createRateLimiter({
   windowMs: 15 * 60 * 1000,
   max: 5,
-  message: { error: 'Too many password reset attempts. Please try again later.' }
+  message: 'Too many password reset attempts. Please wait before trying again.'
 });
 
 // Per-account login limiter — complements the per-IP authLimiter so a shared
@@ -184,7 +184,16 @@ router.post('/login', authLimiter, loginValidation, (req, res) => {
   const { email, password } = req.body;
 
   if (isAccountLocked(email)) {
-    return res.status(429).json({ error: 'Too many failed attempts for this account. Please try again in a few minutes.' });
+    const entry = accountAttempts.get(email.toLowerCase());
+    const retryAfterSeconds = Math.max(1, Math.ceil(
+      (entry.firstAt + ACCOUNT_WINDOW_MS - Date.now()) / 1000
+    ));
+    return respondRateLimited(req, res, {
+      message: 'Too many failed sign-in attempts for this account. Please wait before trying again.',
+      retryAfterSeconds,
+      limit: ACCOUNT_MAX_FAILS,
+      used: entry.count
+    });
   }
 
   const user = db.prepare('SELECT * FROM users WHERE email = ?').get(email);

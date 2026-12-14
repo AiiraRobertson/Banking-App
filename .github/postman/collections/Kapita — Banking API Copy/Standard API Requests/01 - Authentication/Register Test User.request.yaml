@@ -1,0 +1,24 @@
+$kind: http-request
+url: "{{baseUrl}}/api/auth/register"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "first_name": "Test",
+      "last_name": "User",
+      "email": "test-{{$randomUUID}}@example.com",
+      "password": "TestUser123!",
+      "confirm_password": "TestUser123!",
+      "nationality": "NG",
+      "date_of_birth": "1995-01-15",
+      "address": "1 Test Street",
+      "city": "Lagos",
+      "state": "Lagos",
+      "zip_code": "100001"
+    }
+auth:
+  type: noauth
+order: 2000

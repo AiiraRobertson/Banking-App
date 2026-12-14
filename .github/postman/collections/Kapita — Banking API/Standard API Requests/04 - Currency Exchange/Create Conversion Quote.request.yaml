@@ -1,0 +1,20 @@
+$kind: http-request
+url: "{{baseUrl}}/api/exchange/quote"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "from_account_id": {{checkingAccountId}},
+      "to_account_id": {{ngnAccountId}},
+      "amount": 1
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      const body = pm.response.json();
+      if (body.quoteId) pm.collectionVariables.set('quoteId', body.quoteId);
+    language: text/javascript
+order: 2000

@@ -6,6 +6,7 @@ const router = express.Router();
 
 const CACHE_TTL_MS = 60 * 60 * 1000;
 const cache = new Map();
+const pendingRates = new Map();
 
 async function fetchRates(base) {
   const url = `https://open.er-api.com/v6/latest/${base}`;
@@ -28,14 +29,23 @@ async function getRatesCached(base) {
   const fresh = cached && Date.now() - cached.fetchedAt < CACHE_TTL_MS;
   if (fresh) return { ...cached, stale: false };
 
-  try {
-    const fetched = await fetchRates(base);
-    cache.set(base, fetched);
-    return { ...fetched, stale: false };
-  } catch (err) {
-    if (cached) return { ...cached, stale: true };
-    throw err;
-  }
+  const pending = pendingRates.get(base);
+  if (pending) return pending;
+
+  const request = (async () => {
+    try {
+      const fetched = await fetchRates(base);
+      cache.set(base, fetched);
+      return { ...fetched, stale: false };
+    } catch (err) {
+      if (cached) return { ...cached, stale: true };
+      throw err;
+    } finally {
+      if (pendingRates.get(base) === request) pendingRates.delete(base);
+    }
+  })();
+  pendingRates.set(base, request);
+  return request;
 }
 
 const baseValidator = query('base')
@@ -54,7 +64,17 @@ router.get('/rates', [baseValidator, handleValidation], async (req, res) => {
       rates: data.rates
     });
   } catch (err) {
-    res.status(400).json({ error: err.message || 'Could not fetch rates' });
+    console.warn(JSON.stringify({
+      event: 'currency_rate_provider_error',
+      requestId: req.requestId || null,
+      timestamp: new Date().toISOString(),
+      endpoint: req.path,
+      upstreamStatus: Number(String(err?.message || '').match(/HTTP (\d+)/)?.[1]) || null
+    }));
+    res.status(503).json({
+      error: 'Currency rates are temporarily unavailable. Please try again later.',
+      code: 'FX_RATE_PROVIDER_UNAVAILABLE'
+    });
   }
 });
 
@@ -85,7 +105,17 @@ router.get('/convert', [
       stale: data.stale
     });
   } catch (err) {
-    res.status(400).json({ error: err.message || 'Could not convert' });
+    console.warn(JSON.stringify({
+      event: 'currency_rate_provider_error',
+      requestId: req.requestId || null,
+      timestamp: new Date().toISOString(),
+      endpoint: req.path,
+      upstreamStatus: Number(String(err?.message || '').match(/HTTP (\d+)/)?.[1]) || null
+    }));
+    res.status(503).json({
+      error: 'Currency rates are temporarily unavailable. Please try again later.',
+      code: 'FX_RATE_PROVIDER_UNAVAILABLE'
+    });
   }
 });
 

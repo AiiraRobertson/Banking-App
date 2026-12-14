@@ -10,6 +10,15 @@ A banking web application built with React and Node.js, with USD, NGN, and GHS a
 **Auth:** JWT (HS256, 24h expiry) + bcryptjs (12 rounds)  
 **Security:** Helmet, express-rate-limit, express-validator, parameterized queries
 
+## API Rate Limits
+
+- General `/api` traffic is limited to 600 requests per IP per 15 minutes; authenticated users also have a separate 1,200-request per-user limit.
+- Login/registration, password reset, and public form submissions retain stricter endpoint-specific limits. Failed login attempts are additionally limited per account.
+- `/health` is excluded from the general API limit so hosting health checks do not consume user request capacity.
+- Render is configured to trust exactly one reverse-proxy hop (`TRUST_PROXY_HOPS=1`) so IP limits use the client address rather than the shared proxy address. Set the exact trusted hop count for other deployments; do not trust arbitrary forwarded headers.
+- Rate-limit counters use in-memory stores. The current Render service runs as a single process; configure a shared store such as Redis before enabling multiple workers or replicas so limits remain consistent across instances.
+- The client retries `429` responses at most twice for `GET`, `HEAD`, and `OPTIONS`, honoring `Retry-After` with exponential backoff and jitter. Financial and other state-changing requests are never automatically retried.
+
 ## Features
 
 - **User Authentication** — Register, login, JWT-based sessions
@@ -18,21 +27,21 @@ A banking web application built with React and Node.js, with USD, NGN, and GHS a
 - **Transfers** — Atomic same-currency transfers with a 0.1% sender-paid fee
 - **Currency Conversion** — Explicitly quoted conversions between USD, NGN, and GHS, with a 0.4% sender-paid fee
 - **Nigeria–Ghana Flows** — Kapita transfers only; GHS can move from Ghana to Nigeria and is credited in GHS
-- **USD Wire Handling** — Incoming USD is credited only to USD accounts; development simulation is not external settlement, and external outbound wires are unavailable
+- **Wire Transfers** — Wire processing has been removed. Existing wire transaction records remain available for historical review; requests to `/api/wire` return `410 Gone`
 - **Bill Payee Management** — Manage saved payee details; payment execution is unavailable until a verified provider is integrated
 - **Mobile Services** — Airtime and data entry points for Nigeria and Ghana; purchases are unavailable until a verified provider is integrated
 - **Transaction History** — Full history with filters (type, account, date range)
 - **Notifications** — Real-time alerts for transactions, low balances, and security events
 - **Loan Calculator** — Monthly payment and amortization calculator
 - **Profile Management** — Update personal information and change password
-- **Admin Dashboard** — User management, transaction monitoring, account overview
+- **Admin Dashboard** — User management, transaction monitoring, account overview, and 24-hour fee totals by currency
 - **Landing Page** — Public marketing page with feature showcase
 
 ## Multi-Currency Development Rates
 
 Conversion quotes use server-configured development test rates only and are disabled when `NODE_ENV=production`. Defaults are `1 USD = 1,550 NGN` and `1 USD = 14.80 GHS`. Override them on the server with `DEV_FX_NGN_PER_USD` and `DEV_FX_GHS_PER_USD`. These rates are not live market prices and must not be used to settle real transactions.
 
-Transfers require matching source and destination currencies. Currency conversion is a separate quoted action. Cross-border Kapita transfers are limited to users identified as Nigerian or Ghanaian by their registration nationality; GHS cross-border transfers are allowed from Ghana to Nigeria. External bank settlement is not integrated. The incoming USD wire form is a development-only simulator and is disabled in production.
+Transfers between your own accounts can use different currencies through a quoted conversion; the quote discloses the exchange rate, fee, and destination amount before confirmation. Transfers to other Kapita users still require matching source and destination currencies. Cross-border Kapita transfers are limited to users identified as Nigerian or Ghanaian by their registration nationality; GHS cross-border transfers are allowed from Ghana to Nigeria. Fee totals for the last 24 hours are shown by currency on the Admin Dashboard, with each fee itemized in transaction records. Fees are recorded on transactions; the app does not maintain a separate fee ledger account. Wire transfers are not supported; existing wire transaction history is retained.
 
 ## Airtime, Data, and Bill Payments
 
@@ -126,7 +135,6 @@ bank-app/
 │   │   │   ├── AccountsPage.jsx
 │   │   │   ├── AccountDetailPage.jsx
 │   │   │   ├── TransferPage.jsx
-│   │   │   ├── WireTransferPage.jsx
 │   │   │   ├── TransactionHistoryPage.jsx
 │   │   │   ├── BillPayPage.jsx
 │   │   │   ├── LoanCalculatorPage.jsx
@@ -149,7 +157,6 @@ bank-app/
 │   │   ├── accounts.js
 │   │   ├── transactions.js
 │   │   ├── billpay.js
-│   │   ├── wire.js             # International transfers
 │   │   ├── notifications.js
 │   │   ├── profile.js
 │   │   ├── admin.js
@@ -177,11 +184,6 @@ bank-app/
 | POST | `/api/transactions/withdraw` | Withdraw funds |
 | POST | `/api/transactions/transfer` | Internal transfer |
 | GET | `/api/transactions` | Transaction history |
-| GET | `/api/wire/countries` | Supported countries |
-| GET | `/api/wire/rates` | Exchange rates |
-| POST | `/api/wire/quote` | Get transfer quote |
-| POST | `/api/wire/send` | Send wire transfer |
-| GET | `/api/wire/history` | Wire transfer history |
 | GET | `/api/billpay/payees` | List payees |
 | POST | `/api/billpay/payees` | Add payee |
 | POST | `/api/billpay/pay` | Make payment |
@@ -191,6 +193,7 @@ bank-app/
 | GET | `/api/admin/dashboard` | Admin stats |
 | GET | `/api/admin/users` | List all users |
 | GET | `/api/admin/users/:id` | User details |
+| ALL | `/api/wire/*` | Retired; returns `410 WIRE_TRANSFERS_REMOVED` |
 
 ## Security
 

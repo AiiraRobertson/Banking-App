@@ -1,0 +1,23 @@
+$kind: http-request
+url: "{{baseUrl}}/api/beneficiaries"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "nickname": "Test recipient",
+      "account_name": "Test Recipient",
+      "account_number": "1000000002",
+      "bank_name": "Kapita",
+      "type": "internal",
+      "currency": "USD"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      const body = pm.response.json();
+      if (body.beneficiary) pm.collectionVariables.set('beneficiaryId', body.beneficiary.id);
+    language: text/javascript
+order: 2000

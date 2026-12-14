@@ -1,0 +1,270 @@
+metadata:
+  generated: "2026-12-10"
+  source_plan: ".github/specs/kapita-transfer-fee-engine/plan.md"
+  target_tasks: ".github/specs/kapita-transfer-fee-engine/plan.md#task-breakdown"
+
+summary:
+  total_plan_items: 23
+  covered_plan_items: 23
+  missing_plan_items: 0
+  coverage_percentage: 100.0
+  total_tasks_generated: 29
+  orphan_tasks: 0
+
+phases:
+  - phase_id: "Phase-1"
+    phase_name: "Setup and Decision Gate"
+    items:
+      - item_id: "1.1"
+        description: "Approve blocking product and accounting decisions"
+        tasks:
+          - task_id: "T001"
+            description: "Record owner decisions for C1-C3, rounding, minimums, roles and release"
+        notes: "Blocking approvals must be recorded before dependent tasks."
+  - phase_id: "Phase-2"
+    phase_name: "Foundational Data and Test Infrastructure"
+    items:
+      - item_id: "2.1"
+        description: "Additive financial schema and migration controls"
+        tasks:
+          - task_id: "T002"
+            description: "Add financial schema in server/db/schema.js"
+          - task_id: "T003"
+            description: "Test safe schema migration and existing data preservation"
+          - task_id: "T004"
+            description: "Define currency-specific ledger constraints"
+      - item_id: "2.2"
+        description: "Establish exact money and currency policy primitives"
+        tasks:
+          - task_id: "T005"
+            description: "Implement minor-unit arithmetic and currency precision tests"
+      - item_id: "2.3"
+        description: "Build isolated backend test foundation"
+        tasks:
+          - task_id: "T006"
+            description: "Create isolated SQLite, auth, clock and API test helpers"
+  - phase_id: "Phase-3"
+    phase_name: "Internal Transfers and Free Allowance"
+    items:
+      - item_id: "3.1"
+        description: "Implement fee policy and fee quote calculation"
+        tasks:
+          - task_id: "T007"
+            description: "Implement versioned fee calculation and fee vectors"
+      - item_id: "3.2"
+        description: "Implement persistent allowance windows and reservation lifecycle"
+        tasks:
+          - task_id: "T008"
+            description: "Implement anchored UTC allowance windows and state retrieval"
+          - task_id: "T009"
+            description: "Implement atomic reservation, finalization and release"
+      - item_id: "3.3"
+        description: "Implement transfer quote and atomic confirmation"
+        tasks:
+          - task_id: "T010"
+            description: "Implement user-bound transfer quote persistence and verification"
+          - task_id: "T011"
+            description: "Implement idempotent confirmation and atomic ledger/account writes"
+      - item_id: "3.4"
+        description: "Verify same-currency internal transfer and allowance API"
+        tasks:
+          - task_id: "T012"
+            description: "Add fee payer, balance and failure API tests"
+          - task_id: "T013"
+            description: "Add allowance race, missed-window and late-reservation tests"
+  - phase_id: "Phase-4"
+    phase_name: "Recipient and Multi-Currency Transfers"
+    items:
+      - item_id: "4.1"
+        description: "Implement privacy-preserving recipient and wallet resolver"
+        tasks:
+          - task_id: "T014"
+            description: "Implement owner resolution and eligible wallet filtering"
+      - item_id: "4.2"
+        description: "Implement FX provider abstraction and quote verification"
+        tasks:
+          - task_id: "T015"
+            description: "Add deterministic test FX provider and production fail-closed behavior"
+      - item_id: "4.3"
+        description: "Implement recipient cross-currency orchestration and clearing"
+        tasks:
+          - task_id: "T016"
+            description: "Implement approved recipient FX and per-currency ledger postings"
+      - item_id: "4.4"
+        description: "Verify recipient, FX and cross-currency behavior"
+        tasks:
+          - task_id: "T017"
+            description: "Test recipient privacy, eligibility, quote expiry and FX clearing"
+  - phase_id: "Phase-5"
+    phase_name: "Customer Transfer UI and Receipt"
+    items:
+      - item_id: "5.1"
+        description: "Implement quote-driven customer transfer and allowance UI"
+        tasks:
+          - task_id: "T018"
+            description: "Add allowance, recipient currency and fee-payer UI"
+          - task_id: "T019"
+            description: "Add quote, allowance and idempotent client service calls"
+      - item_id: "5.2"
+        description: "Implement confirmed receipt and history detail"
+        tasks:
+          - task_id: "T020"
+            description: "Render persisted fee breakdown and confirmed receipt"
+      - item_id: "5.3"
+        description: "Verify transfer UI behavior and accessibility"
+        tasks:
+          - task_id: "T021"
+            description: "Add Playwright quote/confirm/expiry/theme journeys"
+  - phase_id: "Phase-6"
+    phase_name: "Admin Revenue Wallet"
+    items:
+      - item_id: "6.1"
+        description: "Implement ledger-backed revenue queries and API"
+        tasks:
+          - task_id: "T022"
+            description: "Add read-only admin revenue balance, history and reconciliation APIs"
+      - item_id: "6.2"
+        description: "Implement admin revenue dashboard"
+        tasks:
+          - task_id: "T023"
+            description: "Add revenue navigation and read-only dashboard"
+      - item_id: "6.3"
+        description: "Verify admin revenue access and reconciliation"
+        tasks:
+          - task_id: "T024"
+            description: "Test admin authorization, report filters and ledger reconciliation"
+  - phase_id: "Phase-7"
+    phase_name: "Failures, Reversals and Reconciliation"
+    items:
+      - item_id: "7.1"
+        description: "Implement transaction state, reversal and fee refund controls"
+        tasks:
+          - task_id: "T025"
+            description: "Implement idempotent statuses and compensating fee-refund postings"
+      - item_id: "7.2"
+        description: "Implement reconciliation checks and operational evidence"
+        tasks:
+          - task_id: "T026"
+            description: "Add per-currency reconciliation and duplicate-callback tests"
+  - phase_id: "Phase-8"
+    phase_name: "Cross-Cutting Regression, Security and Release Readiness"
+    items:
+      - item_id: "8.1"
+        description: "Update regression tests and API collection"
+        tasks:
+          - task_id: "T027"
+            description: "Update API regression and Postman cases after approved policy"
+      - item_id: "8.2"
+        description: "Enforce CI and release gates"
+        tasks:
+          - task_id: "T028"
+            description: "Wire CI tiers and explicit deployment approval"
+      - item_id: "8.3"
+        description: "Complete security, finance and compatibility review"
+        tasks:
+          - task_id: "T029"
+            description: "Complete financial integrity and release readiness review"
+
+missing_plan_items: []
+orphan_tasks: []
+
+upstream_trace:
+  - plan_item: "1.1"
+    source_requirements: ["REQ-001", "REQ-007", "REQ-008", "REQ-028", "REQ-029", "REQ-033", "REQ-035", "REQ-037", "REQ-038"]
+    tasks: ["T001"]
+    full_trace: "Requirements -> Phase-1.1 -> T001"
+  - plan_item: "2.1"
+    source_requirements: ["REQ-016", "REQ-017", "REQ-021", "REQ-022", "REQ-024", "REQ-025", "REQ-031", "REQ-032", "REQ-036"]
+    tasks: ["T002", "T003", "T004"]
+    full_trace: "Requirements -> Phase-2.1 -> T002,T003,T004"
+  - plan_item: "2.2"
+    source_requirements: ["REQ-004", "REQ-009", "REQ-028", "REQ-031", "REQ-035"]
+    tasks: ["T005"]
+    full_trace: "Requirements -> Phase-2.2 -> T005"
+  - plan_item: "2.3"
+    source_requirements: ["REQ-014", "REQ-021", "REQ-022", "REQ-025"]
+    tasks: ["T006"]
+    full_trace: "Requirements -> Phase-2.3 -> T006"
+  - plan_item: "3.1"
+    source_requirements: ["REQ-002", "REQ-003", "REQ-004", "REQ-005", "REQ-006", "REQ-009", "REQ-028", "REQ-031", "REQ-035"]
+    tasks: ["T007"]
+    full_trace: "Requirements -> Phase-3.1 -> T007"
+  - plan_item: "3.2"
+    source_requirements: ["REQ-001", "REQ-011", "REQ-012", "REQ-013", "REQ-014", "REQ-032"]
+    tasks: ["T008", "T009"]
+    full_trace: "Requirements -> Phase-3.2 -> T008,T009"
+  - plan_item: "3.3"
+    source_requirements: ["REQ-001", "REQ-002", "REQ-005", "REQ-006", "REQ-009", "REQ-015", "REQ-016", "REQ-021", "REQ-022", "REQ-024", "REQ-027", "REQ-030", "REQ-031", "REQ-032"]
+    tasks: ["T010", "T011"]
+    full_trace: "Requirements -> Phase-3.3 -> T010,T011"
+  - plan_item: "3.4"
+    source_requirements: ["REQ-001", "REQ-002", "REQ-005", "REQ-006", "REQ-011", "REQ-012", "REQ-013", "REQ-014", "REQ-015", "REQ-021", "REQ-022", "REQ-027", "REQ-032"]
+    tasks: ["T012", "T013"]
+    full_trace: "Requirements -> Phase-3.4 -> T012,T013"
+  - plan_item: "4.1"
+    source_requirements: ["REQ-007", "REQ-008", "REQ-034", "REQ-037"]
+    tasks: ["T014"]
+    full_trace: "Requirements -> Phase-4.1 -> T014"
+  - plan_item: "4.2"
+    source_requirements: ["REQ-004", "REQ-008", "REQ-009", "REQ-029", "REQ-033"]
+    tasks: ["T015"]
+    full_trace: "Requirements -> Phase-4.2 -> T015"
+  - plan_item: "4.3"
+    source_requirements: ["REQ-004", "REQ-005", "REQ-006", "REQ-007", "REQ-008", "REQ-022", "REQ-027", "REQ-028", "REQ-029", "REQ-035"]
+    tasks: ["T016"]
+    full_trace: "Requirements -> Phase-4.3 -> T016"
+  - plan_item: "4.4"
+    source_requirements: ["REQ-004", "REQ-007", "REQ-008", "REQ-009", "REQ-021", "REQ-022", "REQ-028", "REQ-029", "REQ-033", "REQ-034", "REQ-035", "REQ-037"]
+    tasks: ["T017"]
+    full_trace: "Requirements -> Phase-4.4 -> T017"
+  - plan_item: "5.1"
+    source_requirements: ["REQ-001", "REQ-005", "REQ-006", "REQ-007", "REQ-008", "REQ-010", "REQ-011", "REQ-012", "REQ-013", "REQ-026", "REQ-035", "REQ-037"]
+    tasks: ["T018", "T019"]
+    full_trace: "Requirements -> Phase-5.1 -> T018,T019"
+  - plan_item: "5.2"
+    source_requirements: ["REQ-010", "REQ-024", "REQ-025", "REQ-026", "REQ-030"]
+    tasks: ["T020"]
+    full_trace: "Requirements -> Phase-5.2 -> T020"
+  - plan_item: "5.3"
+    source_requirements: ["REQ-010", "REQ-026", "REQ-030", "REQ-035"]
+    tasks: ["T021"]
+    full_trace: "Requirements -> Phase-5.3 -> T021"
+  - plan_item: "6.1"
+    source_requirements: ["REQ-015", "REQ-016", "REQ-017", "REQ-018", "REQ-019", "REQ-020", "REQ-022", "REQ-024", "REQ-034"]
+    tasks: ["T022"]
+    full_trace: "Requirements -> Phase-6.1 -> T022"
+  - plan_item: "6.2"
+    source_requirements: ["REQ-017", "REQ-018", "REQ-019", "REQ-020", "REQ-026"]
+    tasks: ["T023"]
+    full_trace: "Requirements -> Phase-6.2 -> T023"
+  - plan_item: "6.3"
+    source_requirements: ["REQ-016", "REQ-017", "REQ-018", "REQ-019", "REQ-020", "REQ-022", "REQ-024", "REQ-034"]
+    tasks: ["T024"]
+    full_trace: "Requirements -> Phase-6.3 -> T024"
+  - plan_item: "7.1"
+    source_requirements: ["REQ-015", "REQ-016", "REQ-021", "REQ-023", "REQ-024", "REQ-032", "REQ-036"]
+    tasks: ["T025"]
+    full_trace: "Requirements -> Phase-7.1 -> T025"
+  - plan_item: "7.2"
+    source_requirements: ["REQ-016", "REQ-017", "REQ-022", "REQ-023", "REQ-024", "REQ-036"]
+    tasks: ["T026"]
+    full_trace: "Requirements -> Phase-7.2 -> T026"
+  - plan_item: "8.1"
+    source_requirements: ["REQ-003", "REQ-025", "REQ-026", "REQ-027", "REQ-028", "REQ-029", "REQ-030", "REQ-033"]
+    tasks: ["T027"]
+    full_trace: "Requirements -> Phase-8.1 -> T027"
+  - plan_item: "8.2"
+    source_requirements: ["REQ-025", "REQ-033", "REQ-038"]
+    tasks: ["T028"]
+    full_trace: "Requirements -> Phase-8.2 -> T028"
+  - plan_item: "8.3"
+    source_requirements: ["REQ-008", "REQ-009", "REQ-014", "REQ-015", "REQ-020", "REQ-021", "REQ-022", "REQ-023", "REQ-024", "REQ-025", "REQ-033", "REQ-038"]
+    tasks: ["T029"]
+    full_trace: "Requirements -> Phase-8.3 -> T029"
+
+validation:
+  passed: true
+  errors: []
+  warnings:
+    - "Plan item 4.3 is blocked for production by C2/C3 and treasury approval; sandbox scope only until resolved."
+    - "Plan item 8.2 requires repository/deployment owner approval before changing production deployment controls."

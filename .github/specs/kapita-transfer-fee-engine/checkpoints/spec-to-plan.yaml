@@ -1,0 +1,375 @@
+metadata:
+  generated: "2026-12-10"
+  source_spec: ".github/specs/kapita-transfer-fee-engine/spec.md"
+  target_plan: ".github/specs/kapita-transfer-fee-engine/plan.md"
+
+summary:
+  total_requirements: 38
+  covered_requirements: 38
+  missing_requirements: 0
+  coverage_percentage: 100.0
+
+requirements:
+  - req_id: "REQ-001"
+    req_description: "Three free internal transfers per allowance period"
+    priority: "P1"
+    plan_mapping:
+      phase: "Phase-3"
+      phase_name: "Internal Transfers and Free Allowance"
+      items:
+        - item_id: "3.2"
+          description: "Implement persistent allowance windows and reservation lifecycle"
+    notes: "Initial eligibility anchor remains pending C1."
+  - req_id: "REQ-002"
+    req_description: "Three-percent internal transfer fee after allowance"
+    priority: "P1"
+    plan_mapping:
+      phase: "Phase-3"
+      phase_name: "Internal Transfers and Free Allowance"
+      items:
+        - item_id: "3.1"
+          description: "Implement fee policy and fee quote calculation"
+    notes: ""
+  - req_id: "REQ-003"
+    req_description: "Four-percent external transfer fee when an approved route exists"
+    priority: "P2"
+    plan_mapping:
+      phase: "Phase-3"
+      phase_name: "Internal Transfers and Free Allowance"
+      items:
+        - item_id: "3.1"
+          description: "Implement centralized fee policy, including disabled external fee path"
+    notes: "Outbound settlement remains unavailable until provider and settlement approval."
+  - req_id: "REQ-004"
+    req_description: "Six-percent cross-currency exchange fee"
+    priority: "P1"
+    plan_mapping:
+      phase: "Phase-4"
+      phase_name: "Recipient and Multi-Currency Transfers"
+      items:
+        - item_id: "4.3"
+          description: "Implement recipient cross-currency orchestration and clearing"
+    notes: "Production FX remains blocked pending C3."
+  - req_id: "REQ-005"
+    req_description: "Sender-pays transaction charges"
+    priority: "P1"
+    plan_mapping:
+      phase: "Phase-3"
+      phase_name: "Internal Transfers and Free Allowance"
+      items:
+        - item_id: "3.3"
+          description: "Implement transfer quote and atomic confirmation"
+    notes: ""
+  - req_id: "REQ-006"
+    req_description: "Recipient-deducted transaction charges"
+    priority: "P1"
+    plan_mapping:
+      phase: "Phase-3"
+      phase_name: "Internal Transfers and Free Allowance"
+      items:
+        - item_id: "3.1"
+          description: "Calculate fee payer totals and recipient net amount"
+    notes: "Only enabled for routes/providers that support the option."
+  - req_id: "REQ-007"
+    req_description: "Account-number-based multi-currency Kapita transfers"
+    priority: "P1"
+    plan_mapping:
+      phase: "Phase-4"
+      phase_name: "Recipient and Multi-Currency Transfers"
+      items:
+        - item_id: "4.1"
+          description: "Resolve recipient owner and eligible existing wallets"
+    notes: "Wallet-selection semantics remain pending C2."
+  - req_id: "REQ-008"
+    req_description: "Validate recipient account and currency eligibility"
+    priority: "P1"
+    plan_mapping:
+      phase: "Phase-4"
+      phase_name: "Recipient and Multi-Currency Transfers"
+      items:
+        - item_id: "4.1"
+          description: "Resolve recipient owner and eligible existing wallets"
+  - req_id: "REQ-009"
+    req_description: "Backend-authoritative fee and transfer calculations"
+    priority: "P1"
+    plan_mapping:
+      phase: "Phase-3"
+      phase_name: "Internal Transfers and Free Allowance"
+      items:
+        - item_id: "3.1"
+          description: "Implement backend fee policy and quote calculations"
+  - req_id: "REQ-010"
+    req_description: "Display complete fee breakdown before confirmation"
+    priority: "P1"
+    plan_mapping:
+      phase: "Phase-5"
+      phase_name: "Customer Transfer UI and Receipt"
+      items:
+        - item_id: "5.1"
+          description: "Implement quote-driven transfer review and allowance UI"
+  - req_id: "REQ-011"
+    req_description: "Expire unused allowance after 24 hours"
+    priority: "P1"
+    plan_mapping:
+      phase: "Phase-3"
+      phase_name: "Internal Transfers and Free Allowance"
+      items:
+        - item_id: "3.2"
+          description: "Implement persistent 24-hour allowance windows"
+  - req_id: "REQ-012"
+    req_description: "Renew allowance after each 24-hour period"
+    priority: "P1"
+    plan_mapping:
+      phase: "Phase-3"
+      phase_name: "Internal Transfers and Free Allowance"
+      items:
+        - item_id: "3.2"
+          description: "Compute current allowance window and renewal"
+  - req_id: "REQ-013"
+    req_description: "Prevent unused allowance rollover"
+    priority: "P1"
+    plan_mapping:
+      phase: "Phase-3"
+      phase_name: "Internal Transfers and Free Allowance"
+      items:
+        - item_id: "3.2"
+          description: "Keep expired slots out of the current window"
+  - req_id: "REQ-014"
+    req_description: "Prevent duplicate allowance consumption under concurrency"
+    priority: "P1"
+    plan_mapping:
+      phase: "Phase-3"
+      phase_name: "Internal Transfers and Free Allowance"
+      items:
+        - item_id: "3.4"
+          description: "Test allowance race and final-slot behavior"
+  - req_id: "REQ-015"
+    req_description: "Prevent failed transactions from finalizing fee revenue"
+    priority: "P1"
+    plan_mapping:
+      phase: "Phase-7"
+      phase_name: "Failures, Reversals and Reconciliation"
+      items:
+        - item_id: "7.1"
+          description: "Implement explicit transaction state and fee finalization"
+  - req_id: "REQ-016"
+    req_description: "Credit finalized fees to the appropriate revenue account"
+    priority: "P1"
+    plan_mapping:
+      phase: "Phase-3"
+      phase_name: "Internal Transfers and Free Allowance"
+      items:
+        - item_id: "3.3"
+          description: "Post fee revenue atomically with transfer confirmation"
+  - req_id: "REQ-017"
+    req_description: "Maintain separate administrative revenue balances per currency"
+    priority: "P1"
+    plan_mapping:
+      phase: "Phase-6"
+      phase_name: "Admin Revenue Wallet"
+      items:
+        - item_id: "6.1"
+          description: "Query ledger-backed balances independently by currency"
+  - req_id: "REQ-018"
+    req_description: "Display revenue balances in the admin dashboard"
+    priority: "P2"
+    plan_mapping:
+      phase: "Phase-6"
+      phase_name: "Admin Revenue Wallet"
+      items:
+        - item_id: "6.2"
+          description: "Implement read-only admin revenue dashboard"
+  - req_id: "REQ-019"
+    req_description: "Provide administrative revenue transaction history"
+    priority: "P2"
+    plan_mapping:
+      phase: "Phase-6"
+      phase_name: "Admin Revenue Wallet"
+      items:
+        - item_id: "6.1"
+          description: "Provide bounded, filtered and paginated revenue history"
+  - req_id: "REQ-020"
+    req_description: "Restrict revenue information to authorized administrators"
+    priority: "P1"
+    plan_mapping:
+      phase: "Phase-6"
+      phase_name: "Admin Revenue Wallet"
+      items:
+        - item_id: "6.3"
+          description: "Test admin authorization and revenue data isolation"
+  - req_id: "REQ-021"
+    req_description: "Prevent duplicate transactions and duplicate fee credits"
+    priority: "P1"
+    plan_mapping:
+      phase: "Phase-3"
+      phase_name: "Internal Transfers and Free Allowance"
+      items:
+        - item_id: "3.3"
+          description: "Implement user-bound idempotent transfer confirmation"
+  - req_id: "REQ-022"
+    req_description: "Maintain accurate balanced financial ledger entries"
+    priority: "P1"
+    plan_mapping:
+      phase: "Phase-2"
+      phase_name: "Foundational Data and Test Infrastructure"
+      items:
+        - item_id: "2.1"
+          description: "Define additive ledger schema and currency-specific constraints"
+  - req_id: "REQ-023"
+    req_description: "Support transaction reversal and fee refund accounting"
+    priority: "P1"
+    plan_mapping:
+      phase: "Phase-7"
+      phase_name: "Failures, Reversals and Reconciliation"
+      items:
+        - item_id: "7.1"
+          description: "Implement compensating reversal and fee-refund postings"
+  - req_id: "REQ-024"
+    req_description: "Maintain transaction and revenue audit trails"
+    priority: "P1"
+    plan_mapping:
+      phase: "Phase-2"
+      phase_name: "Foundational Data and Test Infrastructure"
+      items:
+        - item_id: "2.1"
+          description: "Persist policy, quote, transaction and ledger audit references"
+  - req_id: "REQ-025"
+    req_description: "Preserve existing application functionality"
+    priority: "P1"
+    plan_mapping:
+      phase: "Phase-8"
+      phase_name: "Cross-Cutting Regression, Security and Release Readiness"
+      items:
+        - item_id: "8.1"
+          description: "Update and run existing regression suites"
+  - req_id: "REQ-026"
+    req_description: "Preserve light and dark mode functionality"
+    priority: "P2"
+    plan_mapping:
+      phase: "Phase-5"
+      phase_name: "Customer Transfer UI and Receipt"
+      items:
+        - item_id: "5.3"
+          description: "Verify transfer UI theme and responsive behavior"
+  - req_id: "REQ-027"
+    req_description: "Validate sufficient funds against total sender debit"
+    priority: "P1"
+    plan_mapping:
+      phase: "Phase-3"
+      phase_name: "Internal Transfers and Free Allowance"
+      items:
+        - item_id: "3.3"
+          description: "Revalidate total debit and available funds at confirmation"
+  - req_id: "REQ-028"
+    req_description: "Use accurate monetary precision and currency rounding"
+    priority: "P1"
+    plan_mapping:
+      phase: "Phase-2"
+      phase_name: "Foundational Data and Test Infrastructure"
+      items:
+        - item_id: "2.2"
+          description: "Implement minor-unit arithmetic and currency precision rules"
+    notes: "Production rounding policy remains subject to approval."
+  - req_id: "REQ-029"
+    req_description: "Support verified time-limited exchange rate quotations"
+    priority: "P1"
+    plan_mapping:
+      phase: "Phase-4"
+      phase_name: "Recipient and Multi-Currency Transfers"
+      items:
+        - item_id: "4.2"
+          description: "Record and verify FX source, time, expiry and rate"
+    notes: "Production provider and corridor scope remain pending C3."
+  - req_id: "REQ-030"
+    req_description: "Provide accurate transaction receipts and fee breakdowns"
+    priority: "P1"
+    plan_mapping:
+      phase: "Phase-5"
+      phase_name: "Customer Transfer UI and Receipt"
+      items:
+        - item_id: "5.2"
+          description: "Render receipt from persisted confirmed transaction terms"
+  - req_id: "REQ-031"
+    req_description: "Use centralized versioned fee policy"
+    priority: "P1"
+    plan_mapping:
+      phase: "Phase-3"
+      phase_name: "Internal Transfers and Free Allowance"
+      items:
+        - item_id: "3.1"
+          description: "Implement centralized versioned fee calculator"
+  - req_id: "REQ-032"
+    req_description: "Reserve and release allowance slots safely"
+    priority: "P1"
+    plan_mapping:
+      phase: "Phase-3"
+      phase_name: "Internal Transfers and Free Allowance"
+      items:
+        - item_id: "3.2"
+          description: "Implement transaction-bound allowance reservation lifecycle"
+  - req_id: "REQ-033"
+    req_description: "Keep unsupported external settlement disabled"
+    priority: "P1"
+    plan_mapping:
+      phase: "Phase-8"
+      phase_name: "Cross-Cutting Regression, Security and Release Readiness"
+      items:
+        - item_id: "8.2"
+          description: "Enforce release controls and production fail-closed behavior"
+    notes: "External bank settlement is not integrated or approved."
+  - req_id: "REQ-034"
+    req_description: "Minimize recipient and report personal data"
+    priority: "P1"
+    plan_mapping:
+      phase: "Phase-4"
+      phase_name: "Recipient and Multi-Currency Transfers"
+      items:
+        - item_id: "4.1"
+          description: "Implement privacy-preserving recipient wallet resolution"
+  - req_id: "REQ-035"
+    req_description: "Reject zero or negative recipient net amounts"
+    priority: "P1"
+    plan_mapping:
+      phase: "Phase-2"
+      phase_name: "Foundational Data and Test Infrastructure"
+      items:
+        - item_id: "2.2"
+          description: "Define precision and minimum amount validation"
+  - req_id: "REQ-036"
+    req_description: "Reconcile provider statuses and duplicate callbacks"
+    priority: "P1"
+    plan_mapping:
+      phase: "Phase-7"
+      phase_name: "Failures, Reversals and Reconciliation"
+      items:
+        - item_id: "7.2"
+          description: "Implement per-currency reconciliation and duplicate-callback tests"
+  - req_id: "REQ-037"
+    req_description: "Resolve recipient account-number semantics"
+    priority: "P1"
+    plan_mapping:
+      phase: "Phase-1"
+      phase_name: "Setup and Decision Gate"
+      items:
+        - item_id: "1.1"
+          description: "Record owner decision on recipient account-number semantics"
+    notes: "Blocking business decision C2; not approved."
+  - req_id: "REQ-038"
+    req_description: "Require controlled release and production enablement"
+    priority: "P1"
+    plan_mapping:
+      phase: "Phase-8"
+      phase_name: "Cross-Cutting Regression, Security and Release Readiness"
+      items:
+        - item_id: "8.2"
+          description: "Enforce explicit deployment approval and release gates"
+    notes: "No production authorization is implied by these planning artifacts."
+
+missing_requirements: []
+orphan_plan_items: []
+
+validation:
+  passed: true
+  errors: []
+  warnings:
+    - "C1-C3 and monetary precision decisions remain approval gates; they do not represent missing requirement coverage."

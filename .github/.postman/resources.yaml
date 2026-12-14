@@ -6,7 +6,9 @@ workspace:
 
 cloudResources:
   collections:
-    ..\postman\collections\Kapita — API Security Tests: 2ae492f7-2dbe-4a53-96b6-0eaf9072c97e
+    ../postman/collections/Kapita — API Security Tests: 2ae492f7-2dbe-4a53-96b6-0eaf9072c97e
+    ../postman/collections/Kapita — Banking API: 5289103e-6cc9-4ead-84fe-a5449ed2ded6
+    ../postman/collections/Kapita — Banking API Copy: 1deae67f-e6a7-4a1f-96dc-ff6071747109
 
 # All resources in the `postman/` folder are automatically registered in Local View.
 # Point to additional files outside the `postman/` folder to register them individually. Example:

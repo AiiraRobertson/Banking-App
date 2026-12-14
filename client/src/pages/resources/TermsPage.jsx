@@ -25,13 +25,13 @@ export default function TermsPage() {
 
         <section>
           <h2 className="text-xl font-semibold text-t-primary">4. Fees and Charges</h2>
-          <p>Domestic transfers between Kapita accounts are free. International wire transfer fees are disclosed before each transaction (typically $5-25 + 0.5%-1.5% per region). Currency conversion uses live mid-market rates plus a small spread.</p>
+          <p>Transfers between accounts in the same currency have a 0.1% sender-paid fee. Currency conversions between your own USD, NGN, and GHS accounts have a 0.4% sender-paid fee. Conversion quotes currently use clearly labelled development test rates, not live market rates, and are unavailable in production. Wire transfers are not supported.</p>
         </section>
 
         <section>
           <h2 className="text-xl font-semibold text-t-primary">5. Savings Account Maturity Lock</h2>
           <p>
-            Funds credited to a Kapita savings account are subject to a <strong>maturity lock of 15 to 30 days</strong> by default (configurable up to 365 days). The maturity period begins on the date of the most recent qualifying credit and is automatically extended whenever a new deposit, internal transfer, or incoming wire credits the same savings account. While a savings account is locked, withdrawals, outgoing transfers, outgoing wire transfers, and bill payments funded from that account are not permitted, and any such attempt will be rejected with response code <code>SAVINGS_LOCKED</code>. Incoming credits, account viewing, and statements remain available at all times.
+            Funds credited to a Kapita savings account are subject to a <strong>maturity lock of 15 to 30 days</strong> by default (configurable up to 365 days). The maturity period begins on the date of the most recent qualifying credit and is automatically extended whenever a new deposit or internal transfer credits the same savings account. While a savings account is locked, withdrawals, outgoing transfers, and bill payments funded from that account are not permitted, and any such attempt will be rejected with response code <code>SAVINGS_LOCKED</code>. Incoming credits, account viewing, and statements remain available at all times.
           </p>
           <p className="mt-2">
             On reaching the maturity date the lock automatically lifts and the funds become immediately available; the next deposit thereafter will commence a new lock cycle. Early-release of locked savings is at Kapita's sole discretion and may be subject to an early-release adjustment. The full policy and operational mechanics are described in the Privacy & Product Policy under "Savings Maturity Lock Policy".

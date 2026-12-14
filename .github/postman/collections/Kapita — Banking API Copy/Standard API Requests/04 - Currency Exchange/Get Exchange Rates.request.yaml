@@ -1,0 +1,6 @@
+$kind: http-request
+url: "{{baseUrl}}/api/currency/rates?base=USD"
+method: GET
+queryParams:
+  base: USD
+order: 1000

@@ -88,11 +88,11 @@ function ResourcesDropdown() {
 
 const features = [
   { title: 'Secure Banking', desc: 'Bank-grade encryption and multi-layer security to keep your money safe.', icon: 'M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z', color: 'from-indigo-500 to-indigo-600' },
-  { title: 'International Transfers', desc: 'Send money to 28+ countries across North America, Europe, and Africa.', icon: 'M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z', color: 'from-blue-500 to-blue-600' },
+  { title: 'Cross-Border Kapita Transfers', desc: 'Send money to eligible Kapita users in Nigeria and Ghana.', icon: 'M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z', color: 'from-blue-500 to-blue-600' },
   { title: 'Bill Payee Management', desc: 'Manage saved bill-payee details. Provider-verified bill payments are not currently enabled.', icon: 'M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z', color: 'from-green-500 to-green-600' },
   { title: 'Real-time Notifications', desc: 'Stay informed with instant alerts for every transaction and account activity.', icon: 'M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9', color: 'from-amber-500 to-orange-500' },
-  { title: 'Multi-Currency Support', desc: 'Convert between 20+ currencies with competitive exchange rates and low fees.', icon: 'M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z', color: 'from-purple-500 to-purple-600' },
-  { title: 'Currency Rates & Converter', desc: 'See live rates worldwide and convert any amount between currencies in one tap.', icon: 'M3 10h18M3 14h18M5 6h14a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2z', color: 'from-rose-500 to-pink-600' },
+  { title: 'Multi-Currency Accounts', desc: 'Manage USD, NGN, and GHS accounts and move funds between your own currencies.', icon: 'M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z', color: 'from-purple-500 to-purple-600' },
+  { title: 'Currency Conversion', desc: 'Review a clearly labelled development exchange rate before confirming a conversion.', icon: 'M3 10h18M3 14h18M5 6h14a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2z', color: 'from-rose-500 to-pink-600' },
 ];
 
 const regions = [
@@ -225,14 +225,14 @@ export default function LandingPage() {
             <div className="text-center lg:text-left">
               <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-indigo-50 border border-indigo-100 rounded-full text-sm text-indigo-700 font-medium mb-6 animate-fade-in-up">
                 <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
-                Supporting 28+ countries worldwide
+                USD, NGN, and GHS accounts
               </div>
               <h1 className="text-5xl sm:text-6xl lg:text-7xl font-bold text-t-primary leading-tight tracking-tight animate-fade-in-up delay-100">
                 Move money.<br />
                 <span className="bg-gradient-to-r from-indigo-600 via-blue-600 to-purple-600 bg-clip-text text-transparent">Make moves.</span>
               </h1>
               <p className="mt-6 text-lg sm:text-xl text-t-secondary max-w-2xl leading-relaxed animate-fade-in-up delay-200">
-                Kapita turns every transaction into momentum — competitive exchange rates, low fees, and bank-grade security across 28+ countries.
+                Kapita helps you manage USD, NGN, and GHS accounts with secure transfers and transparent, clearly labelled development conversion rates.
               </p>
               <div className="mt-10 flex items-center justify-center lg:justify-start gap-4 animate-fade-in-up delay-300">
                 <Link to="/register" className="px-8 py-3.5 bg-gradient-to-r from-indigo-600 to-indigo-700 text-white font-semibold rounded-xl hover:from-indigo-700 hover:to-indigo-800 hover:-translate-y-1 hover:shadow-xl hover:shadow-indigo-200 transition-all duration-300 shadow-lg shadow-indigo-200 text-lg animate-pulse-glow">
@@ -291,8 +291,8 @@ export default function LandingPage() {
             <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-indigo-50 border border-indigo-100 rounded-full text-sm text-indigo-700 font-medium mb-4">
               <span className="text-base">{"\u{1F30D}"}</span> Global Coverage
             </div>
-            <h2 className="text-3xl sm:text-4xl font-bold text-t-primary">Send money to 28+ countries</h2>
-            <p className="mt-4 text-lg text-t-secondary max-w-2xl mx-auto">Transfer funds across North America, Europe, and Africa with competitive rates.</p>
+            <h2 className="text-3xl sm:text-4xl font-bold text-t-primary">Supported user regions</h2>
+            <p className="mt-4 text-lg text-t-secondary max-w-2xl mx-auto">Kapita is available to users in the regions shown. Cross-border transfers are currently limited to eligible Kapita accounts in Nigeria and Ghana.</p>
           </div>
 
           {/* Globe for mobile */}
@@ -375,17 +375,17 @@ export default function LandingPage() {
             <p className="text-base text-t-secondary leading-relaxed">
               Banking should not feel like waiting in line. Kapita is a digital-first banking
               platform designed for individuals, freelancers, families, and small businesses
-              who need to send, receive, and grow money across borders without the friction
+              who need to manage accounts, transfer between eligible Kapita users, and grow money without the friction
               of legacy systems. From the moment you open an account, every feature you touch
-              — checking, savings, transfers, wire payments, bill pay, beneficiaries — is
+              — checking, savings, transfers, bill pay, beneficiaries — is
               built around a single idea: your money should work as fast as you do.
             </p>
 
             <h3 className="text-xl font-semibold text-t-primary mt-8 mb-3">Built for everyday momentum</h3>
             <p className="text-base text-t-secondary leading-relaxed">
-              Kapita supports more than 28 countries and lets you hold a verified profile,
-              save trusted beneficiaries, and run wire transfers with full SWIFT and IBAN
-              support. We use bank-grade encryption, role-based access, hashed credentials,
+              Kapita supports users in more than 28 countries and lets you hold a verified profile,
+              save trusted beneficiaries, and transfer between eligible Kapita accounts.
+              We use bank-grade encryption, role-based access, hashed credentials,
               real-time alerts on every credit and debit, and an admin oversight layer that
               keeps the platform accountable. Identity verification — including a profile
               photo at sign-up — helps us keep fraud out and trust in.

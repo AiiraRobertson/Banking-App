@@ -1,0 +1,6 @@
+$kind: http-request
+url: "{{baseUrl}}/api/accounts/lookup?account_number={{checkingAccountNumber}}"
+method: GET
+queryParams:
+  account_number: "{{checkingAccountNumber}}"
+order: 4000
